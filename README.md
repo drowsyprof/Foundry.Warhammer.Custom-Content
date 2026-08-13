@@ -1,4 +1,4 @@
-# WFRP4e Drowsy's Content
+# Drowsy's WFRP4e Custom Content
 
 A Foundry VTT content module for miscellaneous WFRP4e careers, items, actors, journals, and other
 table-ready material.

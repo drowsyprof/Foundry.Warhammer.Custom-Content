@@ -1,8 +1,8 @@
 {
   "id": "fvtt-wfrp-drowsy-content",
-  "title": "WFRP4e Drowsy's Content",
+  "title": "Drowsy's WFRP4e Custom Content",
   "description": "A content package of misc items, careers, actors, etc. Some of these are taken from online sources (cited); some are completely new.",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "authors": [
     {
       "name": "Jeremy Glebe"
@@ -58,7 +58,7 @@
   ],
   "packFolders": [
     {
-      "name": "WFRP4e Drowsy's Content",
+      "name": "Drowsy's WFRP4e Custom Content",
       "sorting": "m",
       "color": "#4a0404",
       "packs": [
@@ -78,12 +78,12 @@
   ],
   "flags": {
     "folder": {
-      "name": "WFRP4e Drowsy's Content",
+      "name": "Drowsy's WFRP4e Custom Content",
       "sorting": "m",
       "color": "#4a0404"
     }
   },
   "url": "https://github.com/jeremyglebe/FVTT-WFRP-Drowsy-Content-Release",
   "manifest": "https://github.com/jeremyglebe/FVTT-WFRP-Drowsy-Content-Release/releases/latest/download/module.json",
-  "download": "https://github.com/jeremyglebe/FVTT-WFRP-Drowsy-Content-Release/releases/download/v0.2.9/module.zip"
+  "download": "https://github.com/jeremyglebe/FVTT-WFRP-Drowsy-Content-Release/releases/download/v0.2.10/module.zip"
 }

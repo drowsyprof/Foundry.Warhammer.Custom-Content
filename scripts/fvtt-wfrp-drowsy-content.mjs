@@ -3340,7 +3340,7 @@ var us = cs("demo-components", { state: () => ({ cardDemos: ls() }) }), ds = { k
 			_: 1
 		}));
 	}
-}), Z = "fvtt-wfrp-drowsy-content", bs = "WFRP4e Drowsy's Content", xs = class extends foundry.applications.api.ApplicationV2 {
+}), Z = "fvtt-wfrp-drowsy-content", bs = "Drowsy's WFRP4e Custom Content", xs = class extends foundry.applications.api.ApplicationV2 {
 	#e;
 	getVueProps() {}
 	async _renderHTML(e, t) {
@@ -4224,7 +4224,7 @@ function sl() {
 			await new Ss().render(!0);
 		},
 		openPreviewNotice() {
-			console.log("WFRP4e Drowsy's Content API is available.");
+			console.log("Drowsy's WFRP4e Custom Content API is available.");
 		},
 		unit: {
 			applyAttackBonus: tl,
