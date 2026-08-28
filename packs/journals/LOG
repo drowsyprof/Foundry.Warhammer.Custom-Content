@@ -1,5 +1,5 @@
-2026/08/28-13:04:36.049711 172273000 Delete type=3 #1
-2026/08/28-13:04:36.050269 1722ff000 Level-0 table #5: started
-2026/08/28-13:04:36.050651 1722ff000 Level-0 table #5: 19954 bytes OK
-2026/08/28-13:04:36.050768 1722ff000 Delete type=0 #3
-2026/08/28-13:04:36.050836 1722ff000 Manual compaction at level-0 from '!journal!DrowsyAthleteJ01' @ 72057594037927935 : 1 .. '!journal.pages!KIkovUaahjpCo5Ch.2LilX41HswVdM7Q3' @ 0 : 0; will stop at (end)
+2026/08/28-13:15:17.662794 173cfb000 Delete type=3 #1
+2026/08/28-13:15:17.663676 174593000 Level-0 table #5: started
+2026/08/28-13:15:17.664030 174593000 Level-0 table #5: 19954 bytes OK
+2026/08/28-13:15:17.664122 174593000 Delete type=0 #3
+2026/08/28-13:15:17.664182 174593000 Manual compaction at level-0 from '!journal!DrowsyAthleteJ01' @ 72057594037927935 : 1 .. '!journal.pages!KIkovUaahjpCo5Ch.2LilX41HswVdM7Q3' @ 0 : 0; will stop at (end)
