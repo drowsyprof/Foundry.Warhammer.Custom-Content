@@ -1,5 +1,5 @@
-2026/08/26-15:18:37.340577 1733e3000 Delete type=3 #1
-2026/08/26-15:18:37.340985 173c7b000 Level-0 table #5: started
-2026/08/26-15:18:37.341167 173c7b000 Level-0 table #5: 3140 bytes OK
-2026/08/26-15:18:37.341246 173c7b000 Delete type=0 #3
-2026/08/26-15:18:37.341301 173c7b000 Manual compaction at level-0 from '!macros!DrowsyGridScale1' @ 72057594037927935 : 1 .. '!macros!DrowsyGridScale1' @ 0 : 0; will stop at (end)
+2026/08/28-13:04:36.052347 172273000 Delete type=3 #1
+2026/08/28-13:04:36.052781 1722ff000 Level-0 table #5: started
+2026/08/28-13:04:36.053040 1722ff000 Level-0 table #5: 11683 bytes OK
+2026/08/28-13:04:36.053099 1722ff000 Delete type=0 #3
+2026/08/28-13:04:36.053143 1722ff000 Manual compaction at level-0 from '!folders!DrowsyLightCfg01' @ 72057594037927935 : 1 .. '!macros!DrowsyTorchCfg01' @ 0 : 0; will stop at (end)
