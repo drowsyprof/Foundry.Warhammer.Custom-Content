@@ -1,5 +1,5 @@
-2026/12/04-19:01:03.868746 172f57000 Delete type=3 #1
-2026/12/04-19:01:03.869423 173ffb000 Level-0 table #5: started
-2026/12/04-19:01:03.869669 173ffb000 Level-0 table #5: 13474 bytes OK
-2026/12/04-19:01:03.869724 173ffb000 Delete type=0 #3
-2026/12/04-19:01:03.869762 173ffb000 Manual compaction at level-0 from '!folders!DrowsyLightCfg01' @ 72057594037927935 : 1 .. '!macros!DrowsyTorchCfg01' @ 0 : 0; will stop at (end)
+2026/12/04-20:44:12.737210 172993000 Delete type=3 #1
+2026/12/04-20:44:12.738016 173a37000 Level-0 table #5: started
+2026/12/04-20:44:12.738283 173a37000 Level-0 table #5: 13474 bytes OK
+2026/12/04-20:44:12.738359 173a37000 Delete type=0 #3
+2026/12/04-20:44:12.738405 173a37000 Manual compaction at level-0 from '!folders!DrowsyLightCfg01' @ 72057594037927935 : 1 .. '!macros!DrowsyTorchCfg01' @ 0 : 0; will stop at (end)
