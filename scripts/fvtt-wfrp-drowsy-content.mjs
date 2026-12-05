@@ -5047,98 +5047,246 @@ function Sd(e) {
 function Cd(e) {
 	return !!(e.weapon || e.type === "weapon" || e.trait?.system?.rollable?.damage);
 }
+// src/module/functions/war-machines/template-shapes.ts
+var wd = 30, Td = 1;
+function Ed(e, t) {
+	return e / t.distance * t.size;
+}
+function Dd(e, t) {
+	return e.x === t.x && e.y === t.y ? 0 : (Math.atan2(t.y - e.y, t.x - e.x) * 180 / Math.PI + 360) % 360;
+}
+function Od(e) {
+	let t = Number(e.length);
+	if (!(!Number.isFinite(t) || t <= 0)) {
+		if (e.kind === "cone") {
+			let n = e.angle === void 0 ? wd : Number(e.angle);
+			return Number.isFinite(n) && n > 0 && n <= 180 ? {
+				angle: n,
+				kind: "cone",
+				length: t
+			} : void 0;
+		}
+		if (e.kind === "line") {
+			let n = e.width === void 0 ? Td : Number(e.width);
+			return Number.isFinite(n) && n > 0 ? {
+				kind: "line",
+				length: t,
+				width: n
+			} : void 0;
+		}
+	}
+}
+function kd(e, t, n, r) {
+	let i = Dd(t, n);
+	return e.kind === "cone" ? {
+		angle: e.angle,
+		curvature: "round",
+		gridBased: !1,
+		radius: Ed(e.length, r),
+		rotation: i,
+		type: "cone",
+		x: t.x,
+		y: t.y
+	} : {
+		gridBased: !1,
+		length: Ed(e.length, r),
+		rotation: i,
+		type: "line",
+		width: Ed(e.width, r),
+		x: n.x,
+		y: n.y
+	};
+}
+// src/module/wfrp/war-machines/template-placement.ts
+var Ad = "data-drowsy-template", jd;
+function Md(e) {
+	let t = globalThis.canvas?.tokens?.placeables ?? [];
+	for (let n of t) n.isTargeted && n.bounds.contains(e.x, e.y) && n.setTarget(!1, { releaseOthers: !1 });
+}
+function Nd() {
+	let e = globalThis.canvas;
+	if (!e?.ready || !e.scene) throw Error("Open a scene before placing a template.");
+	return e;
+}
+function Pd() {
+	if (jd) return jd;
+	let e = globalThis.warhammer?.apps?.AreaTemplate;
+	if (!e) throw Error("WFRP's template placement is unavailable.");
+	class t extends e {
+		spec;
+		machine;
+		_onMovePlacement(e) {
+			e.stopPropagation(), this.track(e.data.getLocalPosition(this.layer));
+		}
+		getSnappedPosition(e) {
+			return {
+				x: e.x,
+				y: e.y
+			};
+		}
+		track(e) {
+			let t = kd(this.spec, this.machine, e, Nd().grid);
+			this.document.updateSource({ shapes: [t] }), this.refresh(), this.updateAOETargets(this.document), Md(this.machine);
+		}
+	}
+	return jd = t, jd;
+}
+async function Fd(e, t, n = {}) {
+	let r = Nd(), i = game, a = kd(e, t, {
+		x: t.x + 1,
+		y: t.y
+	}, r.grid), o = CONFIG.Region.documentClass, s = new o({
+		color: i.user.color,
+		displayMeasurements: !0,
+		flags: { [i.system.id]: {
+			messageId: n.messageId,
+			target: !0
+		} },
+		name: n.name ?? "War Machine Template",
+		shapes: [a],
+		user: i.user.id,
+		visibility: 3
+	}, { parent: r.scene }), c = new (Pd())(s);
+	return c.spec = e, c.machine = t, c.drawPreview();
+}
+function Id(e, t) {
+	let n = Od({
+		angle: e.angle === void 0 ? void 0 : String(e.angle),
+		kind: e.kind,
+		length: String(e.length),
+		width: e.width === void 0 ? void 0 : String(e.width)
+	});
+	if (!n) throw Error("A template needs kind cone or line and a positive length in yards.");
+	let r = t?.center ?? t;
+	if (typeof r?.x != "number" || typeof r?.y != "number") throw Error("Pass the war machine's token or a canvas point.");
+	return Fd(n, {
+		x: r.x,
+		y: r.y
+	});
+}
+function Ld(e) {
+	let t = Nd(), n = e.speaker?.token, r = (n ? t.scene?.tokens.get(n)?.object : void 0)?.center ?? t.tokens.controlled[0]?.center;
+	if (!r) throw Error("Select the war machine's token, then click the template link again.");
+	return {
+		x: r.x,
+		y: r.y
+	};
+}
+function Rd() {
+	Hooks.on("renderChatMessageHTML", (...e) => {
+		let t = e[0], n = e[1];
+		if (n instanceof HTMLElement) for (let e of n.querySelectorAll(`[${Ad}]`)) e.addEventListener("click", (n) => {
+			n.preventDefault(), n.stopPropagation();
+			try {
+				let n = Od({
+					angle: e.dataset.angle,
+					kind: e.dataset.drowsyTemplate,
+					length: e.dataset.length,
+					width: e.dataset.width
+				});
+				if (!n) throw Error("That template link is malformed.");
+				Fd(n, Ld(t), {
+					messageId: t.id,
+					name: e.textContent?.trim().replace(/^Place /, "") || void 0
+				}).catch(() => void 0);
+			} catch (e) {
+				ui.notifications.error(e instanceof Error ? e.message : String(e));
+			}
+		});
+	});
+}
 // src/module/functions/importer/references.ts
-function wd(e) {
+function zd(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
 // src/module/foundry/folders/queue.ts
-var Td = /* @__PURE__ */ new WeakMap();
-async function Ed(e, t) {
-	let n = (Td.get(e) ?? Promise.resolve()).catch(() => void 0).then(async () => {
+var Bd = /* @__PURE__ */ new WeakMap();
+async function Vd(e, t) {
+	let n = (Bd.get(e) ?? Promise.resolve()).catch(() => void 0).then(async () => {
 		let e = globalThis.navigator?.locks;
 		return e ? await e.request("foundry:folder-tidy", t) : t();
 	});
-	Td.set(e, n);
+	Bd.set(e, n);
 	try {
 		return await n;
 	} finally {
-		Td.get(e) === n && Td.delete(e);
+		Bd.get(e) === n && Bd.delete(e);
 	}
 }
 // src/module/functions/settings-presets/values.ts
-function Dd(e) {
+function Hd(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function Od(e, t) {
-	if (Array.isArray(e) && Array.isArray(t)) return e.length === t.length && e.every((e, n) => Od(e, t[n]));
-	if (Dd(e) && Dd(t)) {
+function Ud(e, t) {
+	if (Array.isArray(e) && Array.isArray(t)) return e.length === t.length && e.every((e, n) => Ud(e, t[n]));
+	if (Hd(e) && Hd(t)) {
 		let n = Object.keys(e);
-		return n.length === Object.keys(t).length && n.every((n) => Object.hasOwn(t, n) && Od(e[n], t[n]));
+		return n.length === Object.keys(t).length && n.every((n) => Object.hasOwn(t, n) && Ud(e[n], t[n]));
 	}
 	return e === t;
 }
-function kd(e, t = /* @__PURE__ */ new Set()) {
+function Wd(e, t = /* @__PURE__ */ new Set()) {
 	if (e === null || typeof e == "boolean" || typeof e == "string" || typeof e == "number" && Number.isFinite(e)) return e;
 	if (typeof e != "object" || !e) throw Error("Value cannot be represented completely in JSON");
 	if (t.has(e)) throw Error("Value contains a circular reference");
 	let n = new Set(t).add(e);
-	if (Array.isArray(e)) return Array.from(e, (e) => kd(e, n));
+	if (Array.isArray(e)) return Array.from(e, (e) => Wd(e, n));
 	let r = Object.getPrototypeOf(e);
 	if (r !== Object.prototype && r !== null) throw Error("Value is not a plain JSON object");
 	if (Object.getOwnPropertySymbols(e).length) throw Error("Value contains properties JSON cannot preserve");
-	return Object.fromEntries(Object.entries(e).map(([e, t]) => [e, kd(t, n)]));
+	return Object.fromEntries(Object.entries(e).map(([e, t]) => [e, Wd(t, n)]));
 }
 // src/module/functions/settings-presets/wfrp.ts
-function Ad(e, t) {
-	return t === "wfrp4e" ? [...e].sort((e, t) => Number(jd(e)) - Number(jd(t))) : [...e];
+function Gd(e, t) {
+	return t === "wfrp4e" ? [...e].sort((e, t) => Number(Kd(e)) - Number(Kd(t))) : [...e];
 }
-function jd({ namespace: e, key: t }) {
+function Kd({ namespace: e, key: t }) {
 	return e === "wfrp4e" && t === "useGroupAdvantage";
 }
-function Md({ namespace: e, key: t }) {
+function qd({ namespace: e, key: t }) {
 	return e === "wfrp4e" && ["homebrew", "customCursor"].includes(t) || e === "wfrp4e-rnhd" && ["showClock", "syncClock"].includes(t);
 }
-function Nd({ namespace: e, key: t, value: n }) {
+function Jd({ namespace: e, key: t, value: n }) {
 	return e !== "wfrp4e" || t !== "tableSettings" || !n || typeof n != "object" ? [] : [...new Set(Object.values(n).flatMap((e) => String(e).split(",").filter(Boolean)))];
 }
 // src/module/foundry/settings/preset-runtime/values.ts
-function Pd(e, t) {
-	return t instanceof foundry.abstract.DataModel ? t = t.toObject() : e.type instanceof foundry.data.fields.DataField && (t = e.type.toObject(t)), kd(t);
+function Yd(e, t) {
+	return t instanceof foundry.abstract.DataModel ? t = t.toObject() : e.type instanceof foundry.data.fields.DataField && (t = e.type.toObject(t)), Wd(t);
 }
-function Fd(e, t) {
-	let n = e.type, r = kd(t);
-	if (n instanceof foundry.data.fields.DataField) r = kd(n.clean(r)), n.validate(r, {
+function Xd(e, t) {
+	let n = e.type, r = Wd(t);
+	if (n instanceof foundry.data.fields.DataField) r = Wd(n.clean(r)), n.validate(r, {
 		fallback: !1,
 		strict: !0
 	});
-	else if (typeof n == "function" && n.prototype instanceof foundry.abstract.DataModel) r = kd(n.fromSource(r, { strict: !0 }).toObject());
+	else if (typeof n == "function" && n.prototype instanceof foundry.abstract.DataModel) r = Wd(n.fromSource(r, { strict: !0 }).toObject());
 	else if (n === String && typeof r != "string" || n === Number && typeof r != "number" || n === Boolean && typeof r != "boolean" || n === Array && !Array.isArray(r) || n === Object && (typeof r != "object" || !r || Array.isArray(r))) throw Error("Preset value does not match this world's setting type.");
-	if (!Od(t, r)) throw Error("Preset value does not match this world's setting schema.");
+	if (!Ud(t, r)) throw Error("Preset value does not match this world's setting schema.");
 }
 // src/module/foundry/settings/preset-runtime/coordination.ts
-function Id() {
+function Zd() {
 	let e = [...game?.modules.values() ?? []].filter((e) => e.active).map((e) => e.api?.settingsPresetCoordinator).filter((e) => e?.version === 1);
 	if (e.length > 1) throw Error("Multiple settings coordinators are active; disable the duplicate before applying presets.");
 	return e[0];
 }
-function Ld(e, t) {
-	return Id()?.plan(e, t) ?? {
+function Qd(e, t) {
+	return Zd()?.plan(e, t) ?? {
 		entries: t,
 		excluded: [],
 		conflicts: []
 	};
 }
-async function Rd(e, t) {
+async function $d(e, t) {
 	if (!game?.ready || !game.user?.isGM) throw Error("A ready GM session is required.");
-	return await Id()?.resolve(e, t) ?? !0;
+	return await Zd()?.resolve(e, t) ?? !0;
 }
 // src/module/foundry/settings/preset-runtime/engine.ts
-function zd(e) {
+function ef(e) {
 	return e === "core" || e === game?.system.id || game?.modules.get(e)?.active === !0;
 }
-function Bd(e, t) {
+function tf(e, t) {
 	if (!game?.ready || !game.user?.isGM) throw Error("A ready GM session is required to inspect settings presets.");
-	let n = Ld(e, t), r = {
+	let n = Qd(e, t), r = {
 		changes: [],
 		unchanged: [],
 		skipped: [],
@@ -5150,14 +5298,14 @@ function Bd(e, t) {
 		automaticReload: !1
 	};
 	for (let e of n.entries) {
-		let t = `${e.namespace}.${e.key}`, n = game.settings.settings?.get(t), i = zd(e.namespace) ? n ? n.scope === "world" ? void 0 : "Setting is no longer a world setting" : `${e.namespace} no longer registers this setting` : `${e.namespace} is not active in this world`;
+		let t = `${e.namespace}.${e.key}`, n = game.settings.settings?.get(t), i = ef(e.namespace) ? n ? n.scope === "world" ? void 0 : "Setting is no longer a world setting" : `${e.namespace} no longer registers this setting` : `${e.namespace} is not active in this world`;
 		if (i || !n) r.skipped.push({
 			id: t,
 			reason: i ?? "Setting is unavailable"
 		});
 		else {
 			try {
-				Fd(n, e.value);
+				Xd(n, e.value);
 			} catch (e) {
 				r.skipped.push({
 					id: t,
@@ -5166,9 +5314,9 @@ function Bd(e, t) {
 				continue;
 			}
 			try {
-				game.system.id === "wfrp4e" && r.missingTables.push(...Nd(e).filter((e) => !(game?.collections?.get("RollTable"))?.get(e)));
-				let i = Pd(n, game.settings.get(e.namespace, e.key));
-				if (Od(i, e.value)) {
+				game.system.id === "wfrp4e" && r.missingTables.push(...Jd(e).filter((e) => !(game?.collections?.get("RollTable"))?.get(e)));
+				let i = Yd(n, game.settings.get(e.namespace, e.key));
+				if (Ud(i, e.value)) {
 					r.unchanged.push(t);
 					continue;
 				}
@@ -5176,7 +5324,7 @@ function Bd(e, t) {
 					...e,
 					current: i,
 					label: n.name ? game.i18n.localize(n.name) : t
-				}), r.requiresReload ||= !!n.requiresReload || game.system.id === "wfrp4e" && (Md(e) || jd(e)), r.automaticReload ||= game.system.id === "wfrp4e" && jd(e);
+				}), r.requiresReload ||= !!n.requiresReload || game.system.id === "wfrp4e" && (qd(e) || Kd(e)), r.automaticReload ||= game.system.id === "wfrp4e" && Kd(e);
 			} catch (e) {
 				r.skipped.push({
 					id: t,
@@ -5187,32 +5335,32 @@ function Bd(e, t) {
 	}
 	return r.missingTables = [...new Set(r.missingTables)], r;
 }
-function Vd(e) {
+function nf(e) {
 	return !!(e.failed.length || e.conflicts.length || e.missingTables.length);
 }
-var Hd = !1;
-async function Ud(e, t) {
+var rf = !1;
+async function af(e, t) {
 	if (!game?.ready || !game.user?.isGM) throw Error("A ready GM session is required to apply settings presets.");
-	if (Hd) throw Error("A settings preset is already being applied.");
-	Hd = !0;
+	if (rf) throw Error("A settings preset is already being applied.");
+	rf = !0;
 	try {
-		let n = Bd(e, t), r = {
+		let n = tf(e, t), r = {
 			...n,
 			updated: [],
-			blocked: Vd(n),
+			blocked: nf(n),
 			requiresReload: !1,
 			automaticReload: !1
 		};
 		if (r.blocked) return r;
-		for (let i of Ad(n.changes, game.system.id)) {
+		for (let i of Gd(n.changes, game.system.id)) {
 			let n = `${i.namespace}.${i.key}`;
 			try {
-				if (!game.user?.isGM || !zd(i.namespace)) throw Error("Preset permissions or availability changed.");
-				let a = Ld(e, t), o = a.entries.find((e) => e.namespace === i.namespace && e.key === i.key);
-				if (a.conflicts.length || !o || !Od(o.value, i.value)) throw Error("Preset choices changed; review the remaining settings again.");
+				if (!game.user?.isGM || !ef(i.namespace)) throw Error("Preset permissions or availability changed.");
+				let a = Qd(e, t), o = a.entries.find((e) => e.namespace === i.namespace && e.key === i.key);
+				if (a.conflicts.length || !o || !Ud(o.value, i.value)) throw Error("Preset choices changed; review the remaining settings again.");
 				let s = game.settings.settings?.get(n);
 				if (!s || s.scope !== "world") throw Error("World setting is unavailable.");
-				if (Fd(s, i.value), await game.settings.set(i.namespace, i.key, structuredClone(i.value)), r.requiresReload ||= !!s.requiresReload || game.system.id === "wfrp4e" && (Md(i) || jd(i)), r.automaticReload ||= game.system.id === "wfrp4e" && jd(i), !Od(Pd(s, game.settings.get(i.namespace, i.key)), i.value)) throw Error("Foundry did not retain the complete preset value.");
+				if (Xd(s, i.value), await game.settings.set(i.namespace, i.key, structuredClone(i.value)), r.requiresReload ||= !!s.requiresReload || game.system.id === "wfrp4e" && (qd(i) || Kd(i)), r.automaticReload ||= game.system.id === "wfrp4e" && Kd(i), !Ud(Yd(s, game.settings.get(i.namespace, i.key)), i.value)) throw Error("Foundry did not retain the complete preset value.");
 				r.updated.push(n);
 			} catch (e) {
 				r.failed.push({
@@ -5224,20 +5372,20 @@ async function Ud(e, t) {
 		}
 		return r;
 	} finally {
-		Hd = !1;
+		rf = !1;
 	}
 }
 // src/module/foundry/settings/preset-runtime/export.ts
-function Wd(e, t, n = !1) {
+function of(e, t, n = !1) {
 	if (!game?.user?.isGM) throw Error("Only a GM can export settings.");
-	if (!zd(e)) throw Error("The selected system or module is not active.");
+	if (!ef(e)) throw Error("The selected system or module is not active.");
 	if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(e)) throw Error("Invalid settings namespace.");
 	if (!t.length) throw Error("Select at least one setting to export.");
 	let r = Object.fromEntries([...new Set(t)].map((t) => {
 		let r = game?.settings.settings?.get(`${e}.${t}`);
 		if (!r || r.scope !== "world" || !r.config && !n) throw Error(`${e}.${t} is not an available selected world setting.`);
 		try {
-			return [t, Pd(r, game?.settings.get(e, t))];
+			return [t, Yd(r, game?.settings.get(e, t))];
 		} catch (n) {
 			throw Error(`${e}.${t}: ${n instanceof Error ? n.message : String(n)}`, { cause: n });
 		}
@@ -5249,22 +5397,22 @@ function Wd(e, t, n = !1) {
 	};
 }
 // src/campaign/settings-presets.json
-var Gd = {};
+var sf = {};
 // src/module/functions/settings-presets/sources.ts
-function Kd(e) {
+function cf(e) {
 	return Object.fromEntries(Object.entries(e).map(([e, t]) => {
 		let n = e.slice(e.lastIndexOf("/") + 1);
 		if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.json$/.test(n)) throw Error(`Invalid settings preset namespace filename: ${e}`);
 		if (!t || typeof t != "object" || Array.isArray(t)) throw Error(`Settings preset ${e} must be an object of setting values.`);
 		let r = Object.fromEntries(Object.entries(t).map(([t, n]) => {
 			if (!t.trim()) throw Error(`Settings preset ${e} contains an empty setting key.`);
-			return [t, kd(n)];
+			return [t, Wd(n)];
 		}));
 		return [n.slice(0, -5), r];
 	}));
 }
 // src/module/functions/settings-presets/metadata.ts
-function qd(e, t) {
+function lf(e, t) {
 	if (!e || typeof e != "object" || Array.isArray(e)) throw Error("Settings preset metadata must be an object.");
 	return Object.fromEntries(Object.entries(e).map(([e, n]) => {
 		if (!t.includes(e)) throw Error(`Metadata has no settings source: ${e}`);
@@ -5275,13 +5423,13 @@ function qd(e, t) {
 	}));
 }
 // src/module/foundry/settings/sources.ts
-var Jd = Kd(/* #__PURE__ */ Object.assign({})), Yd = qd(Object.values([Gd])[0] ?? {}, Object.keys(Jd));
+var uf = cf(/* #__PURE__ */ Object.assign({})), df = lf(Object.values([sf])[0] ?? {}, Object.keys(uf));
 // src/module/foundry/settings/provider.ts
-function Xd() {
-	return Object.entries(Jd).map(([e, t]) => ({
+function ff() {
+	return Object.entries(uf).map(([e, t]) => ({
 		namespace: e,
-		title: Yd[e]?.title ?? e,
-		...Yd[e],
+		title: df[e]?.title ?? e,
+		...df[e],
 		entries: Object.entries(t).map(([t, n]) => ({
 			namespace: e,
 			key: t,
@@ -5289,21 +5437,21 @@ function Xd() {
 		}))
 	}));
 }
-function Zd(e) {
-	if (e !== void 0 && !Object.hasOwn(Jd, e)) throw Error(`No campaign settings source exists for ${e}.`);
-	return Xd().filter((t) => e === void 0 || e === t.namespace).flatMap((e) => e.entries);
+function pf(e) {
+	if (e !== void 0 && !Object.hasOwn(uf, e)) throw Error(`No campaign settings source exists for ${e}.`);
+	return ff().filter((t) => e === void 0 || e === t.namespace).flatMap((e) => e.entries);
 }
-var Qd = {
+var mf = {
 	version: 1,
-	getPresets: () => Xd().filter((e) => zd(e.namespace)),
-	inspect: (t) => Bd(e, Zd(t)),
-	apply: async (t) => Ud(e, Zd(t)),
-	resolve: async (t) => Rd(e, Zd(t)),
-	capture: Wd
+	getPresets: () => ff().filter((e) => ef(e.namespace)),
+	inspect: (t) => tf(e, pf(t)),
+	apply: async (t) => af(e, pf(t)),
+	resolve: async (t) => $d(e, pf(t)),
+	capture: of
 };
-Promise.resolve(), Qd.apply, Qd.inspect;
+Promise.resolve(), mf.apply, mf.inspect;
 // src/module/foundry/api/create-package-api.ts
-function $d() {
+function hf() {
 	return {
 		multiAttack: {
 			getOptions(e, t = "attack") {
@@ -5339,21 +5487,22 @@ function $d() {
 			getState: xd,
 			shouldActivateRankBonus: ud,
 			shouldShowRankBonus: ld
-		}
+		},
+		warMachines: { placeTemplate: Id }
 	};
 }
 // src/module/foundry/api/register-package-api.ts
-function ef() {
+function gf() {
 	if (!game) throw Error("Foundry game global is unavailable during module API registration.");
 	let t = game.modules.get(e);
 	if (!t) throw Error(`Foundry module registry entry was not found for ${e}.`);
-	t.api = $d();
+	t.api = hf();
 }
 // src/module/foundry/compendiums/settings.ts
-var tf = "keepCompendiumsTidy";
-function nf() {
+var _f = "keepCompendiumsTidy";
+function vf() {
 	if (!game?.user) throw Error("Foundry user is unavailable during Compendium tidy setting registration.");
-	game.settings.register(e, tf, {
+	game.settings.register(e, _f, {
 		config: game.user.isGM === !0,
 		default: !1,
 		hint: "Restore this module's Compendium sidebar folders and pack locations when the active GM opens the world.",
@@ -5363,7 +5512,7 @@ function nf() {
 	});
 }
 // src/module/foundry/compendiums/merge.ts
-async function rf(e, t, n, r) {
+async function yf(e, t, n, r) {
 	for (let [, n] of r.entries()) if (n.folder?.id === e.id && (await n.setFolder(t), n.folder?.id !== t.id)) throw Error(`Could not move a pack out of ${e.name}.`);
 	for (let r of n.filter((t) => t.folder?.id === e.id)) if (await r.update({ folder: t.id }), r.folder?.id !== t.id) throw Error(`Could not move folder ${r.name}.`);
 	if (!await e.delete({
@@ -5372,30 +5521,30 @@ async function rf(e, t, n, r) {
 	})) throw Error(`Could not delete empty duplicate folder ${e.name}.`);
 	n.splice(n.indexOf(e), 1);
 }
-async function af(e, t, n, r) {
+async function bf(e, t, n, r) {
 	for (let [e, i] of t.entries()) if (i.folder && n.has(i.folder.id) && !r.has(e) && (await i.setFolder(null), i.folder)) throw Error(`Could not move unrelated pack ${e} to the sidebar root.`);
 	for (let t of e) if (t.folder && n.has(t.folder.id) && !n.has(t.id) && (await t.update({ folder: null }), t.folder)) throw Error(`Could not move unrelated folder ${t.name} to the sidebar root.`);
 }
 // src/module/functions/compendiums/folders.ts
-function of(e, t) {
+function xf(e, t) {
 	return t.filter((t) => t.folder?.id === e.id);
 }
-function sf(e, t) {
+function Sf(e, t) {
 	let n = /* @__PURE__ */ new Set([e.id]);
-	for (let r of of(e, t)) for (let e of sf(r, t)) n.add(e);
+	for (let r of xf(e, t)) for (let e of Sf(r, t)) n.add(e);
 	return n;
 }
-function cf(e, t) {
+function Cf(e, t) {
 	let n = new Set(e.packs.map((e) => `${t}.${e}`));
-	for (let r of e.folders) for (let e of cf(r, t)) n.add(e);
+	for (let r of e.folders) for (let e of Cf(r, t)) n.add(e);
 	return n;
 }
-function lf(e, t, n, r) {
-	let i = sf(e, t), a = !1;
+function wf(e, t, n, r) {
+	let i = Sf(e, t), a = !1;
 	for (let [e, t] of n.entries()) t.folder && i.has(t.folder.id) && r.has(e) && (a = !0);
 	return a;
 }
-function uf(e) {
+function Tf(e) {
 	let t = /* @__PURE__ */ new Set(), n = /* @__PURE__ */ new Set();
 	function r(e, i) {
 		let a = `${i}/${e.name}`;
@@ -5410,22 +5559,22 @@ function uf(e) {
 	for (let t of e) r(t, "");
 }
 // src/module/foundry/compendiums/tidy.ts
-async function df(e, t) {
-	await Ed(e, () => ff(e, t));
+async function Ef(e, t) {
+	await Vd(e, () => Df(e, t));
 }
-async function ff(t, n) {
+async function Df(t, n) {
 	if (t.user.isGM !== !0 || t.user.isActiveGM !== !0) return;
 	let r = t.modules.get(e);
 	if (!r) throw Error(`Foundry module registry entry was not found for ${e}.`);
 	let i = Array.from(r.packFolders ?? []);
-	if (uf(i), i.length === 0) return;
-	for (let n of i) for (let r of cf(n, e)) if (!t.packs.has(r)) throw Error(`Declared Compendium ${r} was not found.`);
+	if (Tf(i), i.length === 0) return;
+	for (let n of i) for (let r of Cf(n, e)) if (!t.packs.has(r)) throw Error(`Declared Compendium ${r} was not found.`);
 	let a = Array.from(t.folders).filter((e) => e.type === "Compendium"), o = /* @__PURE__ */ new Set();
 	async function s(r, i) {
-		let c = cf(r, e), l = a.filter((e) => e.name === r.name && !o.has(e.id) && (!i || !sf(e, a).has(i.id))).sort((e, n) => Number(lf(n, a, t.packs, c)) - Number(lf(e, a, t.packs, c)) || e.id.localeCompare(n.id)), u = l.find((e) => (e.folder?.id ?? null) === (i?.id ?? null));
+		let c = Cf(r, e), l = a.filter((e) => e.name === r.name && !o.has(e.id) && (!i || !Sf(e, a).has(i.id))).sort((e, n) => Number(wf(n, a, t.packs, c)) - Number(wf(e, a, t.packs, c)) || e.id.localeCompare(n.id)), u = l.find((e) => (e.folder?.id ?? null) === (i?.id ?? null));
 		if (!u) {
-			if (u = l.find((e) => lf(e, a, t.packs, c) && (!i || !sf(e, a).has(i.id))), u) {
-				if (i && sf(u, a).has(i.id)) throw Error(`Moving ${r.name} under ${i.name} would make a folder cycle.`);
+			if (u = l.find((e) => wf(e, a, t.packs, c) && (!i || !Sf(e, a).has(i.id))), u) {
+				if (i && Sf(u, a).has(i.id)) throw Error(`Moving ${r.name} under ${i.name} would make a folder cycle.`);
 				let e = i?.id ?? null;
 				if (await u.update({ folder: e }) === void 0 && (u.folder?.id ?? null) !== e) throw Error(`Could not move Compendium folder ${r.name}; the update was not applied.`);
 			} else {
@@ -5440,9 +5589,9 @@ async function ff(t, n) {
 			}
 		}
 		o.add(u.id);
-		for (let e of l) if (e.id !== u.id && ((e.folder?.id ?? null) === (i?.id ?? null) || lf(e, a, t.packs, c))) {
-			if (sf(e, a).has(u.id)) throw Error(`Cannot merge ancestor folder ${e.name} into its descendant.`);
-			await rf(e, u, a, t.packs);
+		for (let e of l) if (e.id !== u.id && ((e.folder?.id ?? null) === (i?.id ?? null) || wf(e, a, t.packs, c))) {
+			if (Sf(e, a).has(u.id)) throw Error(`Cannot merge ancestor folder ${e.name} into its descendant.`);
+			await yf(e, u, a, t.packs);
 		}
 		let d = {};
 		if (u.sorting !== r.sorting && (d.sorting = r.sorting), r.color !== void 0 && u.color !== r.color && (d.color = r.color), Object.keys(d).length > 0 && await u.update(d) === void 0 && (u.sorting !== r.sorting || r.color !== void 0 && u.color !== r.color)) throw Error(`Could not configure Compendium folder ${r.name}; the update was not applied.`);
@@ -5454,26 +5603,26 @@ async function ff(t, n) {
 		for (let e of r.folders) await s(e, u);
 	}
 	for (let e of i) await s(e, null);
-	let c = new Set(i.flatMap((t) => [...cf(t, e)]));
-	await af(a, t.packs, o, c);
+	let c = new Set(i.flatMap((t) => [...Cf(t, e)]));
+	await bf(a, t.packs, o, c);
 }
-async function pf() {
-	game?.user.isGM && game.user.isActiveGM && game.settings.get("fvtt-wfrp-drowsy-content", "keepCompendiumsTidy") === !0 && await df(game, (e) => CONFIG.Folder.documentClass.create(e));
+async function Of() {
+	game?.user.isGM && game.user.isActiveGM && game.settings.get("fvtt-wfrp-drowsy-content", "keepCompendiumsTidy") === !0 && await Ef(game, (e) => CONFIG.Folder.documentClass.create(e));
 }
 // src/module/foundry/patches/runtime.ts
-function mf(e, t) {
+function kf(e, t) {
 	if (!e) return !1;
 	let n = e.version.split(".")[0];
 	return t.some((t) => t.foundryMajorVersion === n && t.systemId === e.system.id && t.systemVersion === e.system.version);
 }
-function hf(e, t, n) {
+function Af(e, t, n) {
 	let r = e.modules.get(t);
 	return r?.active === !0 && r.version === n;
 }
-function gf(t, n, r) {
+function jf(t, n, r) {
 	if (Object.hasOwn(t, n)) throw Error(`${e} | ${r} is already installed.`);
 }
-function _f(e, t) {
+function Mf(e, t) {
 	Object.defineProperty(e, t, {
 		configurable: !1,
 		enumerable: !1,
@@ -5482,72 +5631,72 @@ function _f(e, t) {
 	});
 }
 // src/module/foundry/patches/item-piles/sheet-class-scope.ts
-var vf = `${e}.compatibility.item-piles-sheet-class-scope`, yf = "item-piles", bf = "3.3.4", xf = "wfrp4e-archives3.enterprise", Sf = "wfrp4e-archives3", Cf = "enterprise", wf = [{
+var Nf = `${e}.compatibility.item-piles-sheet-class-scope`, Pf = "item-piles", Ff = "3.3.4", If = "wfrp4e-archives3.enterprise", Lf = "wfrp4e-archives3", Rf = "enterprise", zf = [{
 	foundryMajorVersion: "14",
 	systemId: "wfrp4e",
 	systemVersion: "9.6.3"
 }];
-function Tf() {
+function Bf() {
 	let t = game;
-	if (!mf(t, wf) || !hf(t, yf, bf)) return !1;
-	let n = CONFIG.Actor.sheetClasses, r = n[xf];
+	if (!kf(t, zf) || !Af(t, Pf, Ff)) return !1;
+	let n = CONFIG.Actor.sheetClasses, r = n[If];
 	if (!r) throw Error(`${e} | Archives III Enterprise sheet-class scope is unavailable.`);
-	if (gf(n, vf, "Item Piles sheet-class scope compatibility patch"), Object.hasOwn(n, Sf)) throw Error(`${e} | Item Piles sheet-class compatibility scope already exists.`);
-	return Object.defineProperty(n, Sf, {
+	if (jf(n, Nf, "Item Piles sheet-class scope compatibility patch"), Object.hasOwn(n, Lf)) throw Error(`${e} | Item Piles sheet-class compatibility scope already exists.`);
+	return Object.defineProperty(n, Lf, {
 		configurable: !1,
 		enumerable: !1,
-		value: Object.freeze({ [Cf]: r }),
+		value: Object.freeze({ [Rf]: r }),
 		writable: !1
-	}), _f(n, vf), console.info(`${e} | Applied Item Piles sheet-class scope compatibility patch for Item Piles ${bf}.`), !0;
+	}), Mf(n, Nf), console.info(`${e} | Applied Item Piles sheet-class scope compatibility patch for Item Piles ${Ff}.`), !0;
 }
 // src/module/foundry/patches/warhammer-lib/active-effect-schema.ts
-var Ef = `${e}.compatibility.warhammer-active-effect-schema`, Df = "warhammer-lib", Of = "3.3.3", kf = [{
+var Vf = `${e}.compatibility.warhammer-active-effect-schema`, Hf = "warhammer-lib", Uf = "3.3.3", Wf = [{
 	foundryMajorVersion: "14",
 	systemId: "wfrp4e",
 	systemVersion: "9.6.3"
 }];
-function Af() {
+function Gf() {
 	let t = game;
-	if (!mf(t, kf) || !hf(t, Df, Of)) return !1;
+	if (!kf(t, Wf) || !Af(t, Hf, Uf)) return !1;
 	let n = CONFIG.ActiveEffect.dataModels.base;
 	if (!n) throw Error(`${e} | WFRP Active Effect data model is unavailable.`);
-	if (gf(n, Ef, "Warhammer Active Effect schema compatibility patch"), n.schema.fields.changes) throw Error(`${e} | WFRP Active Effect data model already defines the changes field.`);
+	if (jf(n, Vf, "Warhammer Active Effect schema compatibility patch"), n.schema.fields.changes) throw Error(`${e} | WFRP Active Effect data model already defines the changes field.`);
 	if (n.schema.extendFields(foundry.data.ActiveEffectTypeDataModel.defineSchema()), !n.schema.fields.changes) throw Error(`${e} | Foundry Active Effect fields did not define the required changes field.`);
-	return _f(n, Ef), console.info(`${e} | Applied Warhammer Active Effect schema compatibility patch for Warhammer Library ${Of}.`), !0;
+	return Mf(n, Vf), console.info(`${e} | Applied Warhammer Active Effect schema compatibility patch for Warhammer Library ${Uf}.`), !0;
 }
 // src/module/foundry/patches/wfrp/armour-migration.ts
-var jf = `${e}.compatibility.wfrp-armour-migration`, Mf = [{
+var Kf = `${e}.compatibility.wfrp-armour-migration`, qf = [{
 	foundryMajorVersion: "14",
 	systemId: "wfrp4e",
 	systemVersion: "9.6.3"
 }];
-function Nf() {
+function Jf() {
 	let t = game;
-	if (!mf(t, Mf)) return !1;
+	if (!kf(t, qf)) return !1;
 	let n = CONFIG.Item.dataModels.armour;
 	if (!n) throw Error(`${e} | WFRP armour data model is unavailable.`);
 	let r = n.migrateData;
-	gf(r, jf, "Armour migration compatibility patch");
+	jf(r, Kf, "Armour migration compatibility patch");
 	let i = function(e) {
 		return r.call(this, e), e;
 	};
-	return _f(i, jf), n.migrateData = i, console.info(`${e} | Applied armour migration compatibility patch for Foundry ${t.version} and WFRP ${t.system.version}.`), !0;
+	return Mf(i, Kf), n.migrateData = i, console.info(`${e} | Applied armour migration compatibility patch for Foundry ${t.version} and WFRP ${t.system.version}.`), !0;
 }
 // src/module/foundry/patches/wfrp/roll-modes.ts
-var Pf = `${e}.compatibility.wfrp-roll-modes`, Ff = [{
+var Yf = `${e}.compatibility.wfrp-roll-modes`, Xf = [{
 	foundryMajorVersion: "14",
 	systemId: "wfrp4e",
 	systemVersion: "9.6.3"
 }];
-function If() {
+function Zf() {
 	let t = game;
-	if (!mf(t, Ff)) return !1;
+	if (!kf(t, Xf)) return !1;
 	let n = t.wfrp4e?.config;
 	if (!n) throw Error(`${e} | WFRP runtime configuration is unavailable.`);
-	return gf(n, Pf, "WFRP roll-mode compatibility patch"), n.rollModes = CONFIG.ChatMessage.modes, _f(n, Pf), console.info(`${e} | Applied roll-mode compatibility patch for Foundry ${t.version} and WFRP ${t.system.version}.`), !0;
+	return jf(n, Yf, "WFRP roll-mode compatibility patch"), n.rollModes = CONFIG.ChatMessage.modes, Mf(n, Yf), console.info(`${e} | Applied roll-mode compatibility patch for Foundry ${t.version} and WFRP ${t.system.version}.`), !0;
 }
 // src/module/functions/imported-content/folders.ts
-function Lf(e, t, n, r) {
+function Qf(e, t, n, r) {
 	let i = new Map(e.map((e) => [e.id, e])), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Set();
 	function s(e) {
 		if (e === null) return [];
@@ -5584,19 +5733,19 @@ function Lf(e, t, n, r) {
 	};
 }
 // src/module/functions/imported-content/source.ts
-function Rf(e, t) {
+function $f(e, t) {
 	return typeof e == "string" && e.startsWith(`Compendium.${t}.`);
 }
-function zf(e, t) {
+function ep(e, t) {
 	let n = e._stats?.compendiumSource;
-	if (n?.startsWith("Compendium.")) return Rf(n, t);
+	if (n?.startsWith("Compendium.")) return $f(n, t);
 	let r = e.flags?.core;
-	return Rf(r?.sourceId, t);
+	return $f(r?.sourceId, t);
 }
 // src/module/foundry/imported-content/settings.ts
-var Bf = "keepImportedContentTidy";
-function Vf(n) {
-	game?.settings.register(e, Bf, {
+var tp = "keepImportedContentTidy";
+function np(n) {
+	game?.settings.register(e, tp, {
 		config: game.user.isGM === !0,
 		default: !1,
 		hint: "Group this module's imported documents under a module folder in each world directory.",
@@ -5607,27 +5756,27 @@ function Vf(n) {
 	});
 }
 // src/module/foundry/imported-content/tidy.ts
-var Hf = "importedContentRoot";
-function Uf(e) {
+var rp = "importedContentRoot";
+function ip(e) {
 	return e?.ready === !0 && e.user.isGM === !0 && e.user.isActiveGM === !0 && e.settings.get("fvtt-wfrp-drowsy-content", "keepImportedContentTidy") === !0;
 }
-function Wf(t) {
-	return t.flags?.[e]?.[Hf] === !0;
+function ap(t) {
+	return t.flags?.[e]?.[rp] === !0;
 }
-async function Gf(e, t) {
+async function op(e, t) {
 	let n = t?.id ?? null;
 	if ((e.folder?.id ?? null) !== n && (await e.update({ folder: n }), (e.folder?.id ?? null) !== n)) throw Error(`Could not move ${e.name}.`);
 }
-async function Kf(t, n) {
+async function sp(t, n) {
 	let r = (t.collections.get(n)?.contents ?? []).filter((e) => !e.pack && !e.parent), i = new Map(r.map((e) => [e.id, e])), a = r.map((t) => ({
 		id: t.id,
 		folderId: t.folder?.id ?? null,
-		imported: zf(t, e)
+		imported: ep(t, e)
 	}));
 	if (!a.some((e) => e.imported)) return;
-	let o = [...t.folders].filter((e) => e.type === n), s = o.filter(Wf), c = s.find((e) => !e.folder) ?? s[0];
-	c?.folder && await Gf(c, null);
-	let l = CONST.FOLDER_MAX_DEPTH, u = Lf(o, a, c?.id, l);
+	let o = [...t.folders].filter((e) => e.type === n), s = o.filter(ap), c = s.find((e) => !e.folder) ?? s[0];
+	c?.folder && await op(c, null);
+	let l = CONST.FOLDER_MAX_DEPTH, u = Qf(o, a, c?.id, l);
 	if (!u.branches.size && !u.documents.length) return;
 	async function d(e) {
 		let t = await CONFIG.Folder.documentClass.create({
@@ -5640,7 +5789,7 @@ async function Kf(t, n) {
 	let f = c ?? await d({
 		name: "Drowsy's WFRP4e Custom Content",
 		sorting: "a",
-		flags: { "fvtt-wfrp-drowsy-content": { [Hf]: !0 } }
+		flags: { "fvtt-wfrp-drowsy-content": { [rp]: !0 } }
 	});
 	async function p(e) {
 		let t = f, n = Math.min(e.length, l - 1);
@@ -5655,57 +5804,57 @@ async function Kf(t, n) {
 		}
 		return t;
 	}
-	for (let [e, t] of u.branches) await Gf(e, await p(t));
-	for (let { id: e, path: t } of u.documents) await Gf(i.get(e), await p(t));
+	for (let [e, t] of u.branches) await op(e, await p(t));
+	for (let { id: e, path: t } of u.documents) await op(i.get(e), await p(t));
 }
-async function qf() {
+async function cp() {
 	let e = game;
-	e && Uf(e) && await Ed(e, async () => {
-		if (Uf(e)) for (let t of CONST.FOLDER_DOCUMENT_TYPES) t !== "Compendium" && await Kf(e, t);
+	e && ip(e) && await Vd(e, async () => {
+		if (ip(e)) for (let t of CONST.FOLDER_DOCUMENT_TYPES) t !== "Compendium" && await sp(e, t);
 	});
 }
 // src/module/hooks/imported-content.ts
-var Jf, Yf = !1, Xf = !1;
-function Zf() {
-	Uf(game) && (Yf ? Xf = !0 : (clearTimeout(Jf), Jf = setTimeout(() => void Qf(), 1e3)));
+var lp, up = !1, dp = !1;
+function fp() {
+	ip(game) && (up ? dp = !0 : (clearTimeout(lp), lp = setTimeout(() => void pp(), 1e3)));
 }
-async function Qf() {
-	Yf = !0, Xf = !1;
+async function pp() {
+	up = !0, dp = !1;
 	try {
-		await qf();
+		await cp();
 	} catch (e) {
 		console.error(`${t}: Imported content cleanup failed.`, e), ui.notifications.error(`${t}: Imported content cleanup failed. See the console for details.`, {
 			permanent: !0,
 			console: !1
 		});
 	} finally {
-		Yf = !1, Xf && Zf();
+		up = !1, dp && fp();
 	}
 }
-function $f(e) {
-	!e.pack && !e.parent && zf(e, "fvtt-wfrp-drowsy-content") && Zf();
+function mp(e) {
+	!e.pack && !e.parent && ep(e, "fvtt-wfrp-drowsy-content") && fp();
 }
-function ep() {
-	Hooks.once("setup", () => Vf(Zf)), Hooks.once("ready", Zf), Hooks.on("userConnected", Zf), Hooks.on("updateUser", Zf);
-	for (let e of CONST.FOLDER_DOCUMENT_TYPES) e !== "Compendium" && (Hooks.on(`create${e}`, $f), Hooks.on(`update${e}`, (e, t) => {
-		Object.hasOwn(t, "folder") && $f(e);
+function hp() {
+	Hooks.once("setup", () => np(fp)), Hooks.once("ready", fp), Hooks.on("userConnected", fp), Hooks.on("updateUser", fp);
+	for (let e of CONST.FOLDER_DOCUMENT_TYPES) e !== "Compendium" && (Hooks.on(`create${e}`, mp), Hooks.on(`update${e}`, (e, t) => {
+		Object.hasOwn(t, "folder") && mp(e);
 	}));
 	Hooks.on("updateFolder", (e, t) => {
-		e.type !== "Compendium" && !e.pack && Object.hasOwn(t, "folder") && Zf();
+		e.type !== "Compendium" && !e.pack && Object.hasOwn(t, "folder") && fp();
 	}), Hooks.on("deleteFolder", (e) => {
-		e.type !== "Compendium" && !e.pack && Zf();
+		e.type !== "Compendium" && !e.pack && fp();
 	}), Hooks.on("preImportAdventure", (e, t, n, r) => {
-		if (Rf(e.uuid, "fvtt-wfrp-drowsy-content")) for (let t of CONST.FOLDER_DOCUMENT_TYPES) for (let i of [...n[t] ?? [], ...r[t] ?? []]) {
+		if ($f(e.uuid, "fvtt-wfrp-drowsy-content")) for (let t of CONST.FOLDER_DOCUMENT_TYPES) for (let i of [...n[t] ?? [], ...r[t] ?? []]) {
 			let t = i._stats;
 			i._stats = {
-				...wd(t) ? t : {},
+				...zd(t) ? t : {},
 				compendiumSource: e.uuid
 			};
 		}
-	}), Hooks.on("importAdventure", Zf);
+	}), Hooks.on("importAdventure", fp);
 }
 // src/module/wfrp/bardic-magic/register-bardic-magic.ts
-var tp = "bardic", np = "Bardic", rp = "<p>Each Bardic spell specifies the performance Skill used for its Casting and Channelling Tests. Bardic magic never causes a Miscast; criticals and fumbles otherwise resolve normally.</p>", ip = [
+var gp = "bardic", _p = "Bardic", vp = "<p>Each Bardic spell specifies the performance Skill used for its Casting and Channelling Tests. Bardic magic never causes a Miscast; criticals and fumbles otherwise resolve normally.</p>", yp = [
 	"minormis",
 	"nullminormis",
 	"majormis",
@@ -5713,39 +5862,39 @@ var tp = "bardic", np = "Bardic", rp = "<p>Each Bardic spell specifies the perfo
 	"catastrophicmis",
 	"nullcatastrophicmis",
 	"grimoiremiscast"
-], ap = [
+], bp = [
 	"miscast",
 	"nullminormis",
 	"nullmajormis",
 	"nullcatastrophicmis",
 	"grimoiremiscast"
 ];
-function op() {
+function xp() {
 	let e = game?.wfrp4e?.config;
 	e && (e.magicLores = {
 		...e.magicLores ?? {},
-		[tp]: np
+		[gp]: _p
 	}, e.magicWind = {
 		...e.magicWind ?? {},
-		[tp]: "None"
+		[gp]: "None"
 	}, e.loreEffectDescriptions = {
 		...e.loreEffectDescriptions ?? {},
-		[tp]: rp
+		[gp]: vp
 	}, Hooks.on("wfrp4e:rollCastTest", (e) => {
-		sp(e);
+		Sp(e);
 	}), Hooks.on("wfrp4e:rollChannelTest", (e) => {
-		sp(e);
+		Sp(e);
 	}));
 }
-function sp(e) {
+function Sp(e) {
 	let t = e.spell?.system?.lore?.value ?? e.item?.system?.lore?.value;
-	if (!(Array.isArray(t) ? t : [t]).includes(tp) || !e.result) return !1;
-	for (let t of ip) delete e.result[t];
-	if (e.result.tables) for (let t of ap) delete e.result.tables[t];
+	if (!(Array.isArray(t) ? t : [t]).includes(gp) || !e.result) return !1;
+	for (let t of yp) delete e.result[t];
+	if (e.result.tables) for (let t of bp) delete e.result.tables[t];
 	return e.result.tooltips && (e.result.tooltips.miscast = ""), !0;
 }
 // src/module/wfrp/multi-attack/damage.ts
-async function cp({ damageType: e, messageId: t, recreateOpposedTest: n, result: r }) {
+async function Cp({ damageType: e, messageId: t, recreateOpposedTest: n, result: r }) {
 	if (!r.canApplyDamage || r.damageApplied || !r.opposedTestData) throw Error(`Damage for attack ${r.index} is not available to apply.`);
 	let i = n(r.opposedTestData), a = i.defenderTest.actor;
 	if (!a.isOwner) throw Error("You do not have permission to apply damage to the defender.");
@@ -5757,128 +5906,128 @@ async function cp({ damageType: e, messageId: t, recreateOpposedTest: n, result:
 	r.canApplyDamage = !1, r.damageApplied = !0, r.damageApplication = o ?? "<b>Damage applied.</b>";
 }
 // src/module/wfrp/multi-attack/chat-actions.ts
-var lp = "data-multi-attack-action", up = /* @__PURE__ */ new Set();
-function dp() {
+var wp = "data-multi-attack-action", Tp = /* @__PURE__ */ new Set();
+function Ep() {
 	Hooks.on("renderChatMessageHTML", (...e) => {
 		let t = e[0], n = e[1];
-		n instanceof HTMLElement && vp(t) && n.addEventListener("click", (e) => {
-			fp(t, e);
+		n instanceof HTMLElement && Np(t) && n.addEventListener("click", (e) => {
+			Dp(t, e);
 		});
 	});
 }
-async function fp(e, t) {
-	let n = t.target instanceof Element ? t.target.closest(`[${lp}]`) : null;
-	if (n && (t.preventDefault(), !up.has(e.id))) {
-		up.add(e.id), n.setAttribute("disabled", "");
+async function Dp(e, t) {
+	let n = t.target instanceof Element ? t.target.closest(`[${wp}]`) : null;
+	if (n && (t.preventDefault(), !Tp.has(e.id))) {
+		Tp.add(e.id), n.setAttribute("disabled", "");
 		try {
 			let t = n.dataset.multiAttackAction;
-			t === "apply-all-damage" ? await pp(e) : t === "apply-damage" && await pp(e, Number(n.dataset.resultIndex));
+			t === "apply-all-damage" ? await Op(e) : t === "apply-damage" && await Op(e, Number(n.dataset.resultIndex));
 		} catch (e) {
 			n.removeAttribute("disabled"), ui.notifications.error(e instanceof Error ? e.message : String(e));
 		} finally {
-			up.delete(e.id);
+			Tp.delete(e.id);
 		}
 	}
 }
-async function pp(e, t) {
+async function Op(e, t) {
 	if (t === void 0) {
-		await mp(e);
+		await kp(e);
 		return;
 	}
-	let n = _p(e), r = n.results.find((e) => e.index === t);
+	let n = Mp(e), r = n.results.find((e) => e.index === t);
 	if (!r) throw Error(`Multiple-attack result ${t} is unavailable.`);
-	await hp(e, n, r), await gp(e, n);
+	await Ap(e, n, r), await jp(e, n);
 }
-async function mp(e) {
-	let t = _p(e), n = t.results.filter((e) => e.canApplyDamage && !e.damageApplied).map((e) => e.index);
+async function kp(e) {
+	let t = Mp(e), n = t.results.filter((e) => e.canApplyDamage && !e.damageApplied).map((e) => e.index);
 	for (let r of n) {
 		let n = t.results.find((e) => e.index === r);
-		n && !n.damageApplied && (await hp(e, t, n), await gp(e, t));
+		n && !n.damageApplied && (await Ap(e, t, n), await jp(e, t));
 	}
 }
-async function hp(e, t, n) {
+async function Ap(e, t, n) {
 	if (!n.canApplyDamage || n.damageApplied || !n.opposedTestData) throw Error(`Damage for attack ${n.index} is not available to apply.`);
 	let r = CONFIG.ChatMessage.dataModels.opposed;
 	if (!r) throw Error("The WFRP4e opposed Test model is unavailable.");
 	let i = game?.wfrp4e?.config?.DAMAGE_TYPE?.NORMAL;
 	if (i === void 0) throw Error("The WFRP4e normal damage type is unavailable.");
-	await cp({
+	await Cp({
 		damageType: i,
 		messageId: e.id,
 		recreateOpposedTest: (e) => new r({ opposedTestData: foundry.utils.deepClone(e) }).opposedTest,
 		result: n
 	}), t.damageApplicationsAvailable = Math.max(0, t.damageApplicationsAvailable - 1);
 }
-async function gp(t, n) {
+async function jp(t, n) {
 	await t.update({
 		content: await Rc(n),
 		[`flags.${e}.multiAttack`]: n
 	});
 }
-function _p(e) {
-	let t = vp(e);
+function Mp(e) {
+	let t = Np(e);
 	if (!t) throw Error("This multiple-attack summary is unavailable.");
 	return foundry.utils.deepClone(t);
 }
-function vp(t) {
+function Np(t) {
 	let n = t?.flags?.[e];
 	if (n && typeof n == "object" && "multiAttack" in n) return n.multiAttack;
 }
 // src/module/wfrp/song-magic/register-lore-of-song.ts
-var yp = "song", bp = "Song", xp = "<p>Practitioners of the Lore of Song may use <strong>Entertain (Singing)</strong>, <strong>Perform (Dancing)</strong>, or <strong>Play (Instrument)</strong> in place of <strong>Channelling</strong> when channelling Lore of Song spells. This only applies to Channelling Tests, not Casting Tests. If a Career would grant <strong>Channelling (Any)</strong>, a character with the <strong>Arcane Magic (Song)</strong> Talent may instead select one of these Skills.</p><p>Lore of Song spells may be cast with either <strong>Language (Magick)</strong> or <strong>Entertain (Singing)</strong>. When casting with <strong>Entertain (Singing)</strong>, the spell cannot score more SL than the caster's <strong>Language (Magick)</strong> Bonus, before any bonus SL are applied.</p><p>When you successfully cast a Lore of Song spell using <strong>Entertain (Singing)</strong>, <em>your Song may inspire those around you</em>: you may grant 1 Advantage each to a number of targets up to your Fellowship Bonus.</p><p>When you successfully cast a Lore of Song spell using <strong>Language (Magick)</strong>, <em>you find inspiration in your muse</em>: you regain 1 Resolve, up to your maximum.</p>";
-function Sp() {
+var Pp = "song", Fp = "Song", Ip = "<p>Practitioners of the Lore of Song may use <strong>Entertain (Singing)</strong>, <strong>Perform (Dancing)</strong>, or <strong>Play (Instrument)</strong> in place of <strong>Channelling</strong> when channelling Lore of Song spells. This only applies to Channelling Tests, not Casting Tests. If a Career would grant <strong>Channelling (Any)</strong>, a character with the <strong>Arcane Magic (Song)</strong> Talent may instead select one of these Skills.</p><p>Lore of Song spells may be cast with either <strong>Language (Magick)</strong> or <strong>Entertain (Singing)</strong>. When casting with <strong>Entertain (Singing)</strong>, the spell cannot score more SL than the caster's <strong>Language (Magick)</strong> Bonus, before any bonus SL are applied.</p><p>When you successfully cast a Lore of Song spell using <strong>Entertain (Singing)</strong>, <em>your Song may inspire those around you</em>: you may grant 1 Advantage each to a number of targets up to your Fellowship Bonus.</p><p>When you successfully cast a Lore of Song spell using <strong>Language (Magick)</strong>, <em>you find inspiration in your muse</em>: you regain 1 Resolve, up to your maximum.</p>";
+function Lp() {
 	let e = game?.wfrp4e?.config;
 	e && (e.magicLores = {
 		...e.magicLores ?? {},
-		[yp]: bp
+		[Pp]: Fp
 	}, e.loreEffectDescriptions = {
 		...e.loreEffectDescriptions ?? {},
-		[yp]: xp
+		[Pp]: Ip
 	});
 }
 // src/module/wfrp/unit/battle/round-tracking.ts
-var Cp = "unitRoundStart", wp = "unitBreakPrompt";
-function Tp() {
+var Rp = "unitRoundStart", zp = "unitBreakPrompt";
+function Bp() {
 	Hooks.on("preUpdateCombat", (...e) => {
-		Ep(e[0], e[1]);
-	}), Hooks.on("renderChatMessageHTML", (...e) => jp(e[0], e[1]));
+		Vp(e[0], e[1]);
+	}), Hooks.on("renderChatMessageHTML", (...e) => Kp(e[0], e[1]));
 }
-function Ep(e, t) {
+function Vp(e, t) {
 	let n = t.round;
 	if (!game?.user?.isActiveGM || typeof n != "number" || n === e.round) return;
-	let r = Op(e).map((t) => {
+	let r = Up(e).map((t) => {
 		let n = Q(t);
 		return {
 			actor: t,
 			flank: !!n?.attackedFrom.flank,
-			modelsAtStart: kp(t, e),
+			modelsAtStart: Wp(t, e),
 			modelsNow: zu(t),
 			rear: !!n?.attackedFrom.rear
 		};
 	});
-	Dp(e.id, n, n > e.round, r);
+	Hp(e.id, n, n > e.round, r);
 }
-async function Dp(t, n, r, i) {
+async function Hp(t, n, r, i) {
 	for (let a of i) {
-		r && a.modelsAtStart !== void 0 && a.modelsNow > 0 && Fu(a.modelsAtStart, a.modelsNow) && await Ap(a);
+		r && a.modelsAtStart !== void 0 && a.modelsNow > 0 && Fu(a.modelsAtStart, a.modelsNow) && await Gp(a);
 		let i = {
 			combatId: t,
 			models: a.modelsNow,
 			round: n
 		};
-		await a.actor.update({ [`flags.${e}.${Cp}`]: i });
+		await a.actor.update({ [`flags.${e}.${Rp}`]: i });
 	}
 }
-function Op(e) {
+function Up(e) {
 	let t = /* @__PURE__ */ new Set();
 	for (let n of e.combatants) n.actor && Q(n.actor) && t.add(n.actor);
 	return [...t];
 }
-function kp(t, n) {
-	let r = t.flags?.[e], i = typeof r == "object" && r ? r[Cp] : void 0;
+function Wp(t, n) {
+	let r = t.flags?.[e], i = typeof r == "object" && r ? r[Rp] : void 0;
 	return i && i.combatId === n.id && i.round === n.round ? i.models : void 0;
 }
-async function Ap(t) {
+async function Gp(t) {
 	let n = (t.modelsAtStart ?? 0) - t.modelsNow, r = {
 		actorUuid: t.actor.uuid,
 		flank: t.flank,
@@ -5888,12 +6037,12 @@ async function Ap(t) {
 	await foundry.documents.ChatMessage.create({
 		content: `<p>${foundry.utils.escapeHTML(r.reason)} It must take a Break Test.</p>
 <button type="button" data-break-action="test">Take Break Test</button>`,
-		flags: { [e]: { [wp]: r } },
+		flags: { [e]: { [zp]: r } },
 		speaker: { alias: t.actor.name }
 	});
 }
-function jp(t, n) {
-	let r = t.flags[e], i = typeof r == "object" && r ? r[wp] : void 0;
+function Kp(t, n) {
+	let r = t.flags[e], i = typeof r == "object" && r ? r[zp] : void 0;
 	i && n.querySelector("[data-break-action=test]")?.addEventListener("click", async () => {
 		try {
 			let e = foundry.utils.fromUuidSync(i.actorUuid);
@@ -5909,70 +6058,70 @@ function jp(t, n) {
 	});
 }
 // src/module/wfrp/unit/armies.ts
-function Mp(e) {
+function qp(e) {
 	return Q(e)?.source.army || void 0;
 }
-function Np() {
+function Jp() {
 	let e = [...game?.actors ?? [], ...(globalThis.canvas?.tokens?.placeables ?? []).flatMap((e) => e.actor?.isToken ? [e.actor] : [])], t = /* @__PURE__ */ new Set();
 	for (let n of e) {
-		let e = Mp(n);
+		let e = qp(n);
 		e && t.add(e);
 	}
 	return [...t].sort((e, t) => e.localeCompare(t));
 }
 // src/module/wfrp/unit/battle/initiative.ts
-var Pp = "unitArmySlots", Fp = {
+var Yp = "unitArmySlots", Xp = {
 	"-2": "Secret",
 	"-1": "Hostile",
 	0: "Neutral",
 	1: "Friendly"
-}, Ip = /* @__PURE__ */ new Map();
-function Lp() {
+}, Zp = /* @__PURE__ */ new Map();
+function Qp() {
 	Hooks.on("preUpdateCombatant", (...e) => {
-		Rp(e[0], e[1]);
+		$p(e[0], e[1]);
 	});
 }
-function Rp(t, n) {
+function $p(t, n) {
 	if (!game?.user?.isGM || n.initiative === void 0 || n.initiative === null) return;
-	let r = t.parent, i = Bp(t);
+	let r = t.parent, i = tm(t);
 	if (!r || i === void 0) return;
-	let a = Hp(r), o = Jl([i, ...Array.from(r.combatants).flatMap((e) => Bp(e) ?? [])], a, Up), s = Object.keys(o).filter((e) => !(e in a));
-	s.length > 0 && (Ip.set(r.id, o), r.setFlag(e, Pp, o), Wp(s, o)), n.initiative = Number(o[i]) + zp();
+	let a = rm(r), o = Jl([i, ...Array.from(r.combatants).flatMap((e) => tm(e) ?? [])], a, im), s = Object.keys(o).filter((e) => !(e in a));
+	s.length > 0 && (Zp.set(r.id, o), r.setFlag(e, Yp, o), am(s, o)), n.initiative = Number(o[i]) + em();
 }
-function zp() {
+function em() {
 	try {
 		return game?.settings.get("wfrp4e", "initiativeRule") === "sl" ? -100 : 0;
 	} catch {
 		return 0;
 	}
 }
-function Bp(e) {
+function tm(e) {
 	let t = e.token;
 	if (t) {
-		if (e.actor && Q(e.actor)) return Vp(e.actor, t);
+		if (e.actor && Q(e.actor)) return nm(e.actor, t);
 		if (Hl(t)) {
 			let e = Ul(t);
-			return e?.actor ? Vp(e.actor, e) : void 0;
+			return e?.actor ? nm(e.actor, e) : void 0;
 		}
 	}
 }
-function Vp(e, t) {
-	return Mp(e) ?? `Unassigned ${Fp[String(t.disposition)] ?? "Neutral"} Units`;
+function nm(e, t) {
+	return qp(e) ?? `Unassigned ${Xp[String(t.disposition)] ?? "Neutral"} Units`;
 }
-function Hp(t) {
-	let n = t.flags[e], r = typeof n == "object" && n ? n[Pp] : void 0;
+function rm(t) {
+	let n = t.flags[e], r = typeof n == "object" && n ? n[Yp] : void 0;
 	return {
 		...typeof r == "object" && r ? r : {},
-		...Ip.get(t.id)
+		...Zp.get(t.id)
 	};
 }
-function Up() {
+function im() {
 	let e = CONFIG.Dice?.randomUniform?.() ?? Math.random();
 	return Math.min(Math.floor(e * 10), 9);
 }
-async function Wp(e, t) {
+async function am(e, t) {
 	let n = e.map((e) => {
-		let n = Number(t[e]) + zp(), r = zp() === 0 ? "" : ` (initiative ${n.toFixed(t[e].length - 2)})`;
+		let n = Number(t[e]) + em(), r = em() === 0 ? "" : ` (initiative ${n.toFixed(t[e].length - 2)})`;
 		return `<li>${foundry.utils.escapeHTML(e)} act${e.startsWith("Unassigned") ? "" : "s"} at ${t[e]}${r}</li>`;
 	}).join("");
 	await foundry.documents.ChatMessage.create({
@@ -5981,7 +6130,7 @@ async function Wp(e, t) {
 	});
 }
 // src/module/wfrp/unit/attachments/changes.ts
-function Gp(t, n) {
+function om(t, n) {
 	let r = `flags.${e}.${n}`;
 	if (Object.keys(t).some((e) => e === r || e.startsWith(`${r}.`))) return !0;
 	let i = t.flags;
@@ -5989,25 +6138,25 @@ function Gp(t, n) {
 	let a = i[e];
 	return typeof a == "object" && !!a && Object.keys(a).some((e) => e === n || e === `-=${n}`);
 }
-function Kp(e) {
-	return Gp(e, "unitAttachments");
+function sm(e) {
+	return om(e, "unitAttachments");
 }
 // src/module/wfrp/unit/attachments/hooks.ts
-var qp = [
+var cm = [
 	"x",
 	"y",
 	"rotation",
 	"width",
 	"height"
 ];
-function Jp() {
-	Hooks.on("updateToken", (...e) => Xp(e[0], e[1], e[2])), Hooks.on("updateActor", (...e) => Zp(e[0], e[1])), Hooks.on("deleteToken", (...e) => Qp(e[0])), Hooks.on("deleteItem", (...e) => $p(e[0])), Hooks.on("renderTokenHUD", (...e) => em(e[0], e[1]));
+function lm() {
+	Hooks.on("updateToken", (...e) => dm(e[0], e[1], e[2])), Hooks.on("updateActor", (...e) => fm(e[0], e[1])), Hooks.on("deleteToken", (...e) => pm(e[0])), Hooks.on("deleteItem", (...e) => mm(e[0])), Hooks.on("renderTokenHUD", (...e) => hm(e[0], e[1]));
 }
-function Yp() {
+function um() {
 	return !!game?.user?.isActiveGM;
 }
-async function Xp(e, t, n) {
-	if (Yp() && !n[Dl] && qp.some((e) => e in t)) {
+async function dm(e, t, n) {
+	if (um() && !n[Dl] && cm.some((e) => e in t)) {
 		if (e.actor && $(e.actor).length > 0) await Al(e);
 		else if (Hl(e)) {
 			let t = Ul(e);
@@ -6015,11 +6164,11 @@ async function Xp(e, t, n) {
 		}
 	}
 }
-async function Zp(e, t) {
-	Yp() && $(e).length !== 0 && (Q(e)?.destroyed ? await Ll(e) : (Kp(t) || "system" in t || "system.status.wounds.value" in t) && await Promise.all(Wl(e).map(Al)));
+async function fm(e, t) {
+	um() && $(e).length !== 0 && (Q(e)?.destroyed ? await Ll(e) : (sm(t) || "system" in t || "system.status.wounds.value" in t) && await Promise.all(Wl(e).map(Al)));
 }
-async function Qp(e) {
-	if (!Yp()) return;
+async function pm(e) {
+	if (!um()) return;
 	if (e.actor && $(e.actor).length > 0) {
 		await Ll(e.actor, {
 			scene: e.parent,
@@ -6033,30 +6182,30 @@ async function Qp(e) {
 		await t.actor.update({ [wc]: n });
 	}
 }
-async function $p(e) {
-	Yp() && Ac(e) && e.parent && await Ll(e.parent);
+async function mm(e) {
+	um() && Ac(e) && e.parent && await Ll(e.parent);
 }
-function em(e, t) {
+function hm(e, t) {
 	let n = e.object?.document;
 	if (!game?.user?.isGM || !n) return;
 	let r = t.querySelector(".col.right") ?? t.querySelector(".col.left");
-	r && (Hl(n) ? r.append(nm("fa-solid fa-person-walking-arrow-right", "Detach from Unit", () => Fl(n))) : (r.append(nm("fa-solid fa-horse-head", "Charge targeted Unit", () => {
-		let e = tm();
+	r && (Hl(n) ? r.append(_m("fa-solid fa-person-walking-arrow-right", "Detach from Unit", () => Fl(n))) : (r.append(_m("fa-solid fa-horse-head", "Charge targeted Unit", () => {
+		let e = gm();
 		if (!e || e.id === n.id) throw Error("Target exactly one Unit token, then declare the selected token's charge.");
 		return Au(e, n).then(() => void 0);
-	})), n.actor && Q(n.actor) || r.append(nm("fa-solid fa-people-group", "Attach to targeted Unit", () => {
-		let e = tm();
+	})), n.actor && Q(n.actor) || r.append(_m("fa-solid fa-people-group", "Attach to targeted Unit", () => {
+		let e = gm();
 		if (!e) throw Error("Target exactly one Unit token, then attach the selected character.");
 		return Pl(e, n);
 	}))));
 }
-function tm() {
+function gm() {
 	let e = Array.from((game?.user).targets ?? []);
 	if (e.length !== 1) return;
 	let t = e[0].document;
 	return t.actor && Q(t.actor) ? t : void 0;
 }
-function nm(e, t, n) {
+function _m(e, t, n) {
 	let r = document.createElement("button");
 	return r.type = "button", r.className = "control-icon", r.dataset.tooltip = t, r.setAttribute("aria-label", t), r.innerHTML = `<i class="${e}" inert></i>`, r.addEventListener("click", async (e) => {
 		e.preventDefault(), e.stopPropagation();
@@ -6068,27 +6217,27 @@ function nm(e, t, n) {
 	}), r;
 }
 // src/module/functions/unit/validate-unit-configuration.ts
-function rm(e) {
+function vm(e) {
 	let t = [];
 	return (!Number.isInteger(e.startingIndividuals) || e.startingIndividuals < 1) && t.push("Starting individuals must be a positive whole number."), (!Number.isFinite(e.sourceWounds) || e.sourceWounds <= 0) && t.push("Source Wounds must be greater than zero."), (!Number.isInteger(e.sourceAttacks) || e.sourceAttacks < 1) && t.push("Source Attacks must be a positive whole number."), (!Number.isFinite(e.sourceMovement) || e.sourceMovement < 0) && t.push("Source Movement cannot be negative."), lc(e.sourceSize) || t.push("Source Size is invalid."), (!Number.isFinite(e.individualTokenScale) || e.individualTokenScale < .25 || e.individualTokenScale > 2.5) && t.push("Individual token scale must be between 25% and 250%."), Number.isFinite(e.individualTokenRotation) || t.push("Starting rotation of images must be a finite number of degrees."), [e.imageOffsetX, e.imageOffsetY].some((e) => !Number.isFinite(e) || e < -2 || e > 2) && t.push("Image offsets must be between -2 and 2 bases."), fc(e.baseFillColor) && fc(e.baseOutlineColor) || t.push("Base colours must be six-digit hex colours."), e.army.trim().length > 60 && t.push("Army names can be at most 60 characters."), t;
 }
 // src/module/functions/unit/derive/wounds-after-reconfiguration.ts
-function im(e, t, n) {
+function ym(e, t, n) {
 	let r = Math.max(e - t, 0);
 	return Math.max(n - r, 0);
 }
 // src/module/wfrp/unit/auto-size.ts
-var am = "system.settings.autoCalc.size";
-async function om(e) {
+var bm = "system.settings.autoCalc.size";
+async function xm(e) {
 	if (e.system.settings?.autoCalc?.size !== !0) return;
 	let t = jc(e), n = t ? kc(t) : void 0;
-	t && n && n.source.previousAutoCalcSize === void 0 && await t.update({ [`${Cc}.source.previousAutoCalcSize`]: !0 }, { [Tc]: !0 }), await e.update({ [am]: !1 });
+	t && n && n.source.previousAutoCalcSize === void 0 && await t.update({ [`${Cc}.source.previousAutoCalcSize`]: !0 }, { [Tc]: !0 }), await e.update({ [bm]: !1 });
 }
-async function sm(e, t) {
-	t.source.previousAutoCalcSize !== void 0 && await e.update({ [am]: t.source.previousAutoCalcSize });
+async function Sm(e, t) {
+	t.source.previousAutoCalcSize !== void 0 && await e.update({ [bm]: t.source.previousAutoCalcSize });
 }
 // src/module/functions/unit/derive/token-geometry.ts
-function cm(e) {
+function Cm(e) {
 	let t = Vs[e];
 	return t < 1 ? {
 		height: 1,
@@ -6101,8 +6250,8 @@ function cm(e) {
 	};
 }
 // src/module/functions/unit/derive/source-token-geometry.ts
-function lm(e) {
-	let t = e.source.tokenGeometry, n = cm(e.source.size);
+function wm(e) {
+	let t = e.source.tokenGeometry, n = Cm(e.source.size);
 	return {
 		height: t?.height ?? n.height,
 		lockRotation: e.source.lockRotation,
@@ -6112,8 +6261,8 @@ function lm(e) {
 	};
 }
 // src/module/functions/unit/derive/drawing-input.ts
-function um(e, t, n) {
-	let r = e.source, i = cm(r.size), a = (r.tokenGeometry?.width ?? i.width) * Math.abs(r.tokenGeometry?.scaleX ?? i.scale), o = (r.tokenGeometry?.height ?? i.height) * Math.abs(r.tokenGeometry?.scaleY ?? i.scale);
+function Tm(e, t, n) {
+	let r = e.source, i = Cm(r.size), a = (r.tokenGeometry?.width ?? i.width) * Math.abs(r.tokenGeometry?.scaleX ?? i.scale), o = (r.tokenGeometry?.height ?? i.height) * Math.abs(r.tokenGeometry?.scaleY ?? i.scale);
 	return {
 		baseSide: Gs(r.size),
 		imageBoxHeight: o * r.individualTokenScale,
@@ -6128,47 +6277,47 @@ function um(e, t, n) {
 		pixelsPerSquare: n.pixelsPerSquare,
 		rankWidth: zs[r.size],
 		reservedSlots: e.attachments.map((e) => e.slot),
-		tokenSide: cm(e.size).width
+		tokenSide: Cm(e.size).width
 	};
 }
 // src/module/wfrp/unit/image-loader.ts
-var dm = /* @__PURE__ */ new Map();
-function fm(e) {
-	let t = dm.get(e);
+var Em = /* @__PURE__ */ new Map();
+function Dm(e) {
+	let t = Em.get(e);
 	if (t) return t;
 	let n = new Promise((t, n) => {
 		let r = new Image();
 		r.crossOrigin = "anonymous", r.addEventListener("load", () => t(r), { once: !0 }), r.addEventListener("error", () => n(/* @__PURE__ */ Error(`Unable to load ${e}.`)), { once: !0 }), r.src = e;
 	});
-	return dm.set(e, n), n.catch(() => dm.delete(e)), n;
+	return Em.set(e, n), n.catch(() => Em.delete(e)), n;
 }
 // src/module/wfrp/unit/formation-drawing.ts
-var pm = 160, mm = 2048;
-async function hm(e) {
-	let t = await fm(e.source.tokenImage);
+var Om = 160, km = 2048;
+async function Am(e) {
+	let t = await Dm(e.source.tokenImage);
 	return {
-		drawing: wl(um(e, {
+		drawing: wl(Tm(e, {
 			height: t.naturalHeight,
 			width: t.naturalWidth
 		}, {
-			maxCanvasPixels: mm,
-			pixelsPerSquare: pm
+			maxCanvasPixels: km,
+			pixelsPerSquare: Om
 		})),
 		image: t
 	};
 }
 // src/module/wfrp/unit/token-geometry.ts
-var gm = "fvtt-wfrp-drowsy-content.unitTokenSync", _m = /* @__PURE__ */ new WeakMap();
-function vm(e) {
-	let t = (_m.get(e) ?? Promise.resolve()).then(() => ym(e), () => ym(e));
-	return _m.set(e, t), t;
+var jm = "fvtt-wfrp-drowsy-content.unitTokenSync", Mm = /* @__PURE__ */ new WeakMap();
+function Nm(e) {
+	let t = (Mm.get(e) ?? Promise.resolve()).then(() => Pm(e), () => Pm(e));
+	return Mm.set(e, t), t;
 }
-async function ym(e) {
+async function Pm(e) {
 	let t = Q(e);
 	if (!t) return;
-	await om(e);
-	let n = cm(t.size), r = await bm(e, n.scale);
-	await Sm(e, {
+	await xm(e);
+	let n = Cm(t.size), r = await Fm(e, n.scale);
+	await Lm(e, {
 		height: n.height,
 		lockRotation: !1,
 		"texture.scaleX": r,
@@ -6176,18 +6325,18 @@ async function ym(e) {
 		width: n.width
 	});
 }
-async function bm(e, t) {
+async function Fm(e, t) {
 	let n = Q(e);
 	if (!n) return t;
 	try {
-		return (await hm(n)).drawing.textureScale;
+		return (await Am(n)).drawing.textureScale;
 	} catch (n) {
 		return console.error(`Could not lay out ${e.name}'s Unit formation.`, n), t;
 	}
 }
-async function xm(e, t) {
-	let n = lm(t);
-	await Sm(e, {
+async function Im(e, t) {
+	let n = wm(t);
+	await Lm(e, {
 		height: n.height,
 		lockRotation: n.lockRotation,
 		"texture.scaleX": n.scaleX,
@@ -6195,16 +6344,16 @@ async function xm(e, t) {
 		width: n.width
 	});
 }
-async function Sm(e, t) {
-	e.isToken && e.token ? await Tm(e.token, t) : (await Promise.all(e.getActiveTokens().filter((e) => e.document.actorLink).map((e) => Tm(e.document, t))), await e.update(Object.fromEntries(Object.entries(t).map(([e, t]) => [`prototypeToken.${e}`, t])), { [gm]: !0 }));
+async function Lm(e, t) {
+	e.isToken && e.token ? await Bm(e.token, t) : (await Promise.all(e.getActiveTokens().filter((e) => e.document.actorLink).map((e) => Bm(e.document, t))), await e.update(Object.fromEntries(Object.entries(t).map(([e, t]) => [`prototypeToken.${e}`, t])), { [jm]: !0 }));
 }
-function Cm(e) {
-	return !!e[gm];
+function Rm(e) {
+	return !!e[jm];
 }
-async function wm(e, t, n, r) {
-	game?.user?.id !== r || Cm(n) || n[Ec] || !(Em(t) || Kp(t)) || await vm(e);
+async function zm(e, t, n, r) {
+	game?.user?.id !== r || Rm(n) || n[Ec] || !(Vm(t) || sm(t)) || await Nm(e);
 }
-async function Tm(e, t) {
+async function Bm(e, t) {
 	let n = e._source ?? e, r = {
 		height: n.height,
 		lockRotation: n.lockRotation,
@@ -6217,7 +6366,7 @@ async function Tm(e, t) {
 		...a === void 0 ? {} : { width: a }
 	});
 }
-function Em(e) {
+function Vm(e) {
 	if ("system.status.wounds.value" in e) return !0;
 	let t = e.system;
 	if (typeof t != "object" || !t) return !1;
@@ -6227,65 +6376,65 @@ function Em(e) {
 	return typeof r == "object" && !!r && "value" in r;
 }
 // src/module/wfrp/unit/token-mosaic.ts
-var Dm = /* @__PURE__ */ new WeakMap(), Om = /* @__PURE__ */ new WeakMap();
-async function km(e) {
+var Hm = /* @__PURE__ */ new WeakMap(), Um = /* @__PURE__ */ new WeakMap();
+async function Wm(e) {
 	let t = e.actor ? Q(e.actor) : void 0;
 	if (!t) {
-		jm(e);
+		Km(e);
 		return;
 	}
-	let n = Im(t), r = Dm.get(e);
+	let n = Zm(t), r = Hm.get(e);
 	if (r?.key === n) {
 		e.mesh.texture = r.texture;
 		return;
 	}
-	let i = (Om.get(e) ?? 0) + 1;
-	Om.set(e, i);
+	let i = (Um.get(e) ?? 0) + 1;
+	Um.set(e, i);
 	try {
-		let a = await Nm(t);
-		if (Om.get(e) !== i) {
+		let a = await Jm(t);
+		if (Um.get(e) !== i) {
 			a.destroy(!0);
 			return;
 		}
 		let o = r?.originalMeshTexture ?? e.mesh.texture;
-		Mm(e), e.mesh.texture = a, Dm.set(e, {
+		qm(e), e.mesh.texture = a, Hm.set(e, {
 			generation: i,
 			key: n,
 			originalMeshTexture: o,
 			texture: a
 		}), e.renderFlags?.set({ refreshMesh: !0 });
 	} catch (n) {
-		console.error(`Could not render Unit token mosaic from ${t.source.tokenImage}.`, n), Om.get(e) === i && Mm(e);
+		console.error(`Could not render Unit token mosaic from ${t.source.tokenImage}.`, n), Um.get(e) === i && qm(e);
 	}
 }
-async function Am(e) {
-	await Promise.all(e.getActiveTokens().map(km));
+async function Gm(e) {
+	await Promise.all(e.getActiveTokens().map(Wm));
 }
-function jm(e) {
-	Om.set(e, (Om.get(e) ?? 0) + 1), Mm(e);
+function Km(e) {
+	Um.set(e, (Um.get(e) ?? 0) + 1), qm(e);
 }
-function Mm(e) {
-	let t = Dm.get(e);
-	t && (e.mesh.texture = t.originalMeshTexture, Vm(t.texture), Dm.delete(e));
+function qm(e) {
+	let t = Hm.get(e);
+	t && (e.mesh.texture = t.originalMeshTexture, nh(t.texture), Hm.delete(e));
 }
-async function Nm(e) {
-	let { drawing: t, image: n } = await hm(e), r = document.createElement("canvas");
+async function Jm(e) {
+	let { drawing: t, image: n } = await Am(e), r = document.createElement("canvas");
 	r.width = t.canvasSize, r.height = t.canvasSize;
 	let i = r.getContext("2d");
 	if (!i) throw Error("The browser did not provide a 2D canvas context.");
-	return e.currentIndividuals > 0 ? (Pm(i, t, e), Fm(i, t, n), Lm(i, t), zm(i, t, e.currentIndividuals)) : Rm(i, t.canvasSize), PIXI.Texture.from(r);
+	return e.currentIndividuals > 0 ? (Ym(i, t, e), Xm(i, t, n), Qm(i, t), eh(i, t, e.currentIndividuals)) : $m(i, t.canvasSize), PIXI.Texture.from(r);
 }
-function Pm(e, t, n) {
+function Ym(e, t, n) {
 	let r = Math.max(t.pixelsPerSquare * .02, 1);
 	e.fillStyle = n.source.baseFillColor;
 	for (let n of t.bases) e.fillRect(n.x, n.y, n.width, n.height);
 	e.strokeStyle = n.source.baseOutlineColor, e.lineWidth = r;
 	for (let n of t.bases) e.strokeRect(n.x + r / 2, n.y + r / 2, n.width - r, n.height - r);
 }
-function Fm(e, t, n) {
+function Xm(e, t, n) {
 	for (let r of t.images) e.save(), e.translate(r.centerX, r.centerY), e.rotate(r.rotation), e.drawImage(n, -r.width / 2, -r.height / 2, Math.max(r.width, .5), Math.max(r.height, .5)), e.restore();
 }
-function Im(e) {
+function Zm(e) {
 	let t = e.source, n = t.tokenGeometry;
 	return [
 		t.tokenImage,
@@ -6305,14 +6454,14 @@ function Im(e) {
 		n?.scaleY
 	].join("|");
 }
-function Lm(e, t) {
+function Qm(e, t) {
 	let { formation: n, pixelsPerSquare: r } = t, i = Math.max(r * .04, 2), a = Math.min(r * .12, n.width / 3), o = a * 1.2, s = n.x + n.width / 2;
 	e.fillStyle = "#d9a44f", e.fillRect(n.x, n.y, n.width, i), e.beginPath(), e.moveTo(s, n.y + i), e.lineTo(s - a, n.y + i + o), e.lineTo(s + a, n.y + i + o), e.closePath(), e.fill();
 }
-function Rm(e, t) {
+function $m(e, t) {
 	e.strokeStyle = "#782e22", e.lineCap = "round", e.lineWidth = t * .075, e.beginPath(), e.moveTo(t * .25, t * .25), e.lineTo(t * .75, t * .75), e.moveTo(t * .75, t * .25), e.lineTo(t * .25, t * .75), e.stroke();
 }
-function zm(e, t, n) {
+function eh(e, t, n) {
 	let { pixelsPerSquare: r } = t, i = t.bases.at(-1);
 	if (!i) return;
 	let a = Math.max(Math.round(r * .18), 12), o = String(n);
@@ -6320,22 +6469,22 @@ function zm(e, t, n) {
 	let s = a * .3, c = e.measureText(o).width + s * 2, l = a + s, u = i.x + i.width, d = i.y + i.height;
 	e.fillStyle = "rgba(33, 24, 19, 0.9)", e.fillRect(u - c, d - l, c, l), e.fillStyle = "#f1e1ce", e.textAlign = "right", e.textBaseline = "middle", e.fillText(o, u - s, d - l / 2);
 }
-var Bm = 2e3;
-function Vm(e) {
-	setTimeout(() => e.destroy(!0), Bm);
+var th = 2e3;
+function nh(e) {
+	setTimeout(() => e.destroy(!0), th);
 }
 // src/module/wfrp/unit/lifecycle.ts
-var Hm = `${e}.previousUnitConfiguration`;
-function Um(e) {
+var rh = `${e}.previousUnitConfiguration`;
+function ih(e) {
 	if (!Ac(e) || !e.parent) return;
 	let t = e.parent;
-	if (t.type !== "creature" && t.type !== "npc") return $m("The Unit trait can only be added to Creature and NPC actors."), !1;
-	if (jc(t)) return $m(`${t.name} already has a Unit trait.`), !1;
+	if (t.type !== "creature" && t.type !== "npc") return mh("The Unit trait can only be added to Creature and NPC actors."), !1;
+	if (jc(t)) return mh(`${t.name} already has a Unit trait.`), !1;
 	let n = uc(e.system.specification.value);
-	if (!n) return $m("A Unit must begin with a positive whole number of individuals."), !1;
+	if (!n) return mh("A Unit must begin with a positive whole number of individuals."), !1;
 	let r = t.system.details.size.value;
-	if (!lc(r)) return $m(`Cannot create a Unit from unsupported source Size “${r}”.`), !1;
-	let i = t.isToken && t.token ? t.token : t.prototypeToken, a = Number(t.system.details.move.value), o = Number(t.system.status.wounds.max), s = rm({
+	if (!lc(r)) return mh(`Cannot create a Unit from unsupported source Size “${r}”.`), !1;
+	let i = t.isToken && t.token ? t.token : t.prototypeToken, a = Number(t.system.details.move.value), o = Number(t.system.status.wounds.max), s = vm({
 		army: "",
 		baseFillColor: Ls,
 		baseOutlineColor: Rs,
@@ -6349,7 +6498,7 @@ function Um(e) {
 		sourceWounds: o,
 		startingIndividuals: n
 	});
-	if (s.length > 0) return $m(`Cannot form this Unit. ${s.join(" ")}`), !1;
+	if (s.length > 0) return mh(`Cannot form this Unit. ${s.join(" ")}`), !1;
 	let c = {
 		schemaVersion: 1,
 		source: {
@@ -6371,92 +6520,92 @@ function Um(e) {
 	};
 	e.updateSource({ [Cc]: c });
 }
-async function Wm(e, t) {
-	if (!Ac(e) || !e.parent || !Qm(t)) return;
+async function ah(e, t) {
+	if (!Ac(e) || !e.parent || !ph(t)) return;
 	let n = kc(e), r = uc(e.system.specification.value);
 	if (!n || !r) return;
 	let i = n.source.wounds * r;
-	await om(e.parent), await e.parent.update({
+	await xm(e.parent), await e.parent.update({
 		"system.status.wounds.max": i,
 		"system.status.wounds.value": i,
 		"prototypeToken.lockRotation": !1
-	}, { [Ec]: !0 }), await vm(e.parent), eh(`${e.parent.name} formed a Unit of ${r} individuals.`);
+	}, { [Ec]: !0 }), await Nm(e.parent), hh(`${e.parent.name} formed a Unit of ${r} individuals.`);
 }
-function Gm(e, t, n) {
+function oh(e, t, n) {
 	if (!Ac(e)) return;
-	if (Zm(t)) return $m("A Unit cannot be disabled. Delete the trait to restore its source creature."), !1;
-	let r = Xm(t);
-	if (r !== void 0 || qm(t)) {
-		if (r !== void 0 && !uc(r)) return $m("A Unit must contain a positive whole number of starting individuals."), !1;
-		n[Hm] = {
+	if (fh(t)) return mh("A Unit cannot be disabled. Delete the trait to restore its source creature."), !1;
+	let r = dh(t);
+	if (r !== void 0 || ch(t)) {
+		if (r !== void 0 && !uc(r)) return mh("A Unit must contain a positive whole number of starting individuals."), !1;
+		n[rh] = {
 			count: uc(e.system.specification.value),
 			stored: kc(e)
 		};
 	}
 }
-async function Km(e, t, n, r) {
+async function sh(e, t, n, r) {
 	if (!Ac(e) || !e.parent) return;
-	let i = qm(t);
-	if (!Qm(r)) {
-		i && await Am(e.parent);
+	let i = ch(t);
+	if (!ph(r)) {
+		i && await Gm(e.parent);
 		return;
 	}
-	if (n[Tc] || Xm(t) === void 0 && !i) return;
-	let a = n[Hm];
-	if (!Jm(a)) return;
+	if (n[Tc] || dh(t) === void 0 && !i) return;
+	let a = n[rh];
+	if (!lh(a)) return;
 	let o = a.count, s = uc(e.system.specification.value), c = kc(e);
 	if (!s || !c) return;
 	let l = a.stored.source.wounds * o, u = c.source.wounds * s;
 	await e.parent.update({
 		"system.status.wounds.max": u,
-		"system.status.wounds.value": im(l, e.parent.system.status.wounds.value, u)
-	}, { [Ec]: !0 }), await vm(e.parent), i && await Am(e.parent);
+		"system.status.wounds.value": ym(l, e.parent.system.status.wounds.value, u)
+	}, { [Ec]: !0 }), await Nm(e.parent), i && await Gm(e.parent);
 }
-function qm(e) {
-	return Gp(e, "unit");
+function ch(e) {
+	return om(e, "unit");
 }
-function Jm(e) {
+function lh(e) {
 	if (typeof e != "object" || !e) return !1;
 	let t = e;
 	return !!(t.count && t.stored);
 }
-async function Ym(e, t) {
-	if (!Ac(e) || !e.parent || !Qm(t)) return;
+async function uh(e, t) {
+	if (!Ac(e) || !e.parent || !ph(t)) return;
 	let n = kc(e);
 	n && (await e.parent.update({
 		"system.status.wounds.max": n.source.wounds,
 		"system.status.wounds.value": Math.min(e.parent.system.status.wounds.value, n.source.wounds)
-	}, { [Ec]: !0 }), await xm(e.parent, n), await sm(e.parent, n));
+	}, { [Ec]: !0 }), await Im(e.parent, n), await Sm(e.parent, n));
 }
-function Xm(e) {
+function dh(e) {
 	if ("system.specification.value" in e) return e["system.specification.value"];
 	let t = e.system;
 	if (typeof t != "object" || !t) return;
 	let n = t.specification;
 	if (typeof n == "object" && n) return n.value;
 }
-function Zm(e) {
+function fh(e) {
 	if (e["system.disabled"] === !0 || e["system.enabled"] === !1) return !0;
 	let t = e.system;
 	if (typeof t != "object" || !t) return !1;
 	let n = t;
 	return n.disabled === !0 || n.enabled === !1;
 }
-function Qm(e) {
+function ph(e) {
 	return game?.user?.id === e;
 }
-function $m(e) {
+function mh(e) {
 	ui.notifications.error(e);
 }
-function eh(e) {
+function hh(e) {
 	ui.notifications.info(e);
 }
 // src/module/functions/unit/token-image-change.ts
-function th(e, t) {
-	let n = t in e ? e[t] : rh(e, t.split("."));
+function gh(e, t) {
+	let n = t in e ? e[t] : vh(e, t.split("."));
 	return typeof n == "string" ? n : void 0;
 }
-function nh(e, t) {
+function _h(e, t) {
 	if (e.source.tokenImage !== t) return {
 		...e,
 		source: {
@@ -6465,7 +6614,7 @@ function nh(e, t) {
 		}
 	};
 }
-function rh(e, t) {
+function vh(e, t) {
 	let n = e;
 	for (let e of t) {
 		if (typeof n != "object" || !n) return;
@@ -6474,31 +6623,31 @@ function rh(e, t) {
 	return n;
 }
 // src/module/wfrp/unit/image-sync.ts
-var ih = "prototypeToken.texture.src", ah = "texture.src";
-async function oh(e, t, n) {
-	let r = th(t, ih);
-	game?.user?.id === n && r !== void 0 && await ch(e, r);
+var yh = "prototypeToken.texture.src", bh = "texture.src";
+async function xh(e, t, n) {
+	let r = gh(t, yh);
+	game?.user?.id === n && r !== void 0 && await Ch(e, r);
 }
-async function sh(e, t, n) {
-	let r = th(t, ah);
-	game?.user?.id === n && e.actor && r !== void 0 && await ch(e.actor, r);
+async function Sh(e, t, n) {
+	let r = gh(t, bh);
+	game?.user?.id === n && e.actor && r !== void 0 && await Ch(e.actor, r);
 }
-async function ch(e, t) {
+async function Ch(e, t) {
 	let n = jc(e), r = n ? kc(n) : void 0;
 	if (!n || !r) return;
-	let i = nh(r, t);
-	i && (await n.update({ [Cc]: i }, { [Tc]: !0 }), await vm(e), await Am(e));
+	let i = _h(r, t);
+	i && (await n.update({ [Cc]: i }, { [Tc]: !0 }), await Nm(e), await Gm(e));
 }
 // src/module/wfrp/unit/register-hooks.ts
-function lh() {
-	Jp(), Lp(), iu(), Tp(), ed(), Hooks.on("wfrp4e:opposedTestResult", (...e) => Sc(e[1], e[2], Q)), Hooks.on("preCreateItem", (...e) => Um(e[0])), Hooks.on("createItem", (...e) => Wm(e[0], e[3])), Hooks.on("preUpdateItem", (...e) => Gm(e[0], e[1], e[2])), Hooks.on("updateItem", (...e) => Km(e[0], e[1], e[2], e[3])), Hooks.on("deleteItem", (...e) => Ym(e[0], e[2])), Hooks.on("updateActor", (...e) => wm(e[0], e[1], e[2], e[3])), Hooks.on("updateActor", (...e) => oh(e[0], e[1], e[3])), Hooks.on("updateToken", (...e) => sh(e[0], e[1], e[3])), Hooks.on("refreshToken", (...e) => km(e[0])), Hooks.on("destroyToken", (...e) => jm(e[0]));
+function wh() {
+	lm(), Qp(), iu(), Bp(), ed(), Hooks.on("wfrp4e:opposedTestResult", (...e) => Sc(e[1], e[2], Q)), Hooks.on("preCreateItem", (...e) => ih(e[0])), Hooks.on("createItem", (...e) => ah(e[0], e[3])), Hooks.on("preUpdateItem", (...e) => oh(e[0], e[1], e[2])), Hooks.on("updateItem", (...e) => sh(e[0], e[1], e[2], e[3])), Hooks.on("deleteItem", (...e) => uh(e[0], e[2])), Hooks.on("updateActor", (...e) => zm(e[0], e[1], e[2], e[3])), Hooks.on("updateActor", (...e) => xh(e[0], e[1], e[3])), Hooks.on("updateToken", (...e) => Sh(e[0], e[1], e[3])), Hooks.on("refreshToken", (...e) => Wm(e[0])), Hooks.on("destroyToken", (...e) => Km(e[0]));
 }
 // src/module/functions/unit/derive/individual-adjustment.ts
-function uh(e, t, n, r) {
+function Th(e, t, n, r) {
 	return Math.min(Math.max(e + t * r, 0), n);
 }
 // src/module/functions/unit/map-unit-sheet-context.ts
-function dh(e) {
+function Eh(e) {
 	return e ? {
 		active: !0,
 		attacks: e.attacks,
@@ -6525,7 +6674,7 @@ function dh(e) {
 	} : { active: !1 };
 }
 // src/module/apps/unit-manager/state/unit-manager-store.ts
-var fh = hs("unit-manager", () => {
+var Dh = hs("unit-manager", () => {
 	let e = /* @__PURE__ */ $t(), t = /* @__PURE__ */ $t(""), n = /* @__PURE__ */ $t(!1), r = /* @__PURE__ */ $t([]), i = /* @__PURE__ */ Wt({
 		army: "",
 		baseFillColor: Ls,
@@ -6560,32 +6709,32 @@ var fh = hs("unit-manager", () => {
 		unit: e,
 		woundPercentage: a
 	};
-}), ph = { "aria-labelledby": "unit-attached-characters" }, mh = {
+}), Oh = { "aria-labelledby": "unit-attached-characters" }, kh = {
 	key: 0,
 	class: "hint"
-}, hh = { class: "wide" }, gh = ["for"], _h = [
+}, Ah = { class: "wide" }, jh = ["for"], Mh = [
 	"id",
 	"value",
 	"onChange"
-], vh = ["for"], yh = [
+], Nh = ["for"], Ph = [
 	"id",
 	"max",
 	"value",
 	"onChange"
-], bh = ["for"], xh = ["id", "onUpdate:modelValue"], Sh = ["disabled", "value"], Ch = {
+], Fh = ["for"], Ih = ["id", "onUpdate:modelValue"], Lh = ["disabled", "value"], Rh = {
 	key: 0,
 	class: "hint"
-}, wh = ["disabled", "onClick"], Th = {
+}, zh = ["disabled", "onClick"], Bh = {
 	key: 1,
 	class: "actions"
-}, Eh = ["disabled"], Dh = /*#__PURE__*/ js(/* @__PURE__ */ tr({
+}, Vh = ["disabled"], Hh = /*#__PURE__*/ js(/* @__PURE__ */ tr({
 	__name: "UnitAttachmentsSection",
 	props: {
 		detachCharacter: { type: Function },
 		saveAttachments: { type: Function }
 	},
 	setup(e) {
-		let t = e, n = fh(), r = ka(() => zs[n.unit?.source.size ?? "avg"]);
+		let t = e, n = Dh(), r = ka(() => zs[n.unit?.source.size ?? "avg"]);
 		function i(e) {
 			return Math.floor(e / r.value) + 1;
 		}
@@ -6614,15 +6763,15 @@ var fh = hs("unit-manager", () => {
 		function l(e) {
 			return s(() => t.detachCharacter(e));
 		}
-		return (e, t) => (K(), q("section", ph, [
+		return (e, t) => (K(), q("section", Oh, [
 			t[0] ||= J("h2", { id: "unit-attached-characters" }, "Attached characters", -1),
-			F(n).attachments.length === 0 ? (K(), q("p", mh, " To attach a character, target this Unit's token, select the character's token, and use Attach to targeted Unit in its Token HUD. ")) : ra("", !0),
+			F(n).attachments.length === 0 ? (K(), q("p", kh, " To attach a character, target this Unit's token, select the character's token, and use Attach to targeted Unit in its Token HUD. ")) : ra("", !0),
 			(K(!0), q(U, null, Er(F(n).attachments, (e, t) => (K(), q("div", {
 				key: e.tokenId,
 				class: "fields"
-			}, [J("fieldset", hh, [
+			}, [J("fieldset", Ah, [
 				J("legend", null, E(e.name), 1),
-				J("label", { for: `unit-attached-rank-${t}` }, "Rank", 8, gh),
+				J("label", { for: `unit-attached-rank-${t}` }, "Rank", 8, jh),
 				J("input", {
 					id: `unit-attached-rank-${t}`,
 					min: "1",
@@ -6630,8 +6779,8 @@ var fh = hs("unit-manager", () => {
 					type: "number",
 					value: i(e.slot),
 					onChange: (n) => o(t, Number(n.target.value), a(e.slot))
-				}, null, 40, _h),
-				J("label", { for: `unit-attached-file-${t}` }, "File (from the left)", 8, vh),
+				}, null, 40, Mh),
+				J("label", { for: `unit-attached-file-${t}` }, "File (from the left)", 8, Nh),
 				J("input", {
 					id: `unit-attached-file-${t}`,
 					max: r.value,
@@ -6640,8 +6789,8 @@ var fh = hs("unit-manager", () => {
 					type: "number",
 					value: a(e.slot),
 					onChange: (n) => o(t, i(e.slot), Number(n.target.value))
-				}, null, 40, yh),
-				J("label", { for: `unit-attached-role-${t}` }, "Role", 8, bh),
+				}, null, 40, Ph),
+				J("label", { for: `unit-attached-role-${t}` }, "Role", 8, Fh),
 				B(J("select", {
 					id: `unit-attached-role-${t}`,
 					"onUpdate:modelValue": (t) => e.role = t
@@ -6649,34 +6798,34 @@ var fh = hs("unit-manager", () => {
 					key: t,
 					disabled: t !== "none" && !e.canTakeRole,
 					value: t
-				}, E(F(Js)[t]), 9, Sh))), 128))], 8, xh), [[wo, e.role]]),
-				e.canTakeRole ? ra("", !0) : (K(), q("p", Ch, " Command roles need at least one advance in Language (Battle). ")),
+				}, E(F(Js)[t]), 9, Lh))), 128))], 8, Ih), [[wo, e.role]]),
+				e.canTakeRole ? ra("", !0) : (K(), q("p", Rh, " Command roles need at least one advance in Language (Battle). ")),
 				J("button", {
 					disabled: F(n).saving,
 					type: "button",
 					onClick: (t) => l(e.tokenId)
-				}, " Detach ", 8, wh)
+				}, " Detach ", 8, zh)
 			])]))), 128)),
-			F(n).attachments.length > 0 ? (K(), q("div", Th, [J("button", {
+			F(n).attachments.length > 0 ? (K(), q("div", Bh, [J("button", {
 				disabled: F(n).saving,
 				type: "button",
 				onClick: c
-			}, " Save attached characters ", 8, Eh)])) : ra("", !0)
+			}, " Save attached characters ", 8, Vh)])) : ra("", !0)
 		]));
 	}
-}), [["__scopeId", "data-v-0422202b"]]), Oh = {
+}), [["__scopeId", "data-v-0422202b"]]), Uh = {
 	key: 0,
 	class: "status error",
 	role: "alert"
-}, kh = {
+}, Wh = {
 	key: 1,
 	class: "status error",
 	role: "alert"
-}, Ah = { class: "stats" }, jh = { class: "value" }, Mh = { class: "value" }, Nh = { class: "value" }, Ph = { key: 0 }, Fh = { key: 1 }, Ih = { "aria-labelledby": "unit-current-formation" }, Lh = { class: "stats" }, Rh = { class: "value" }, zh = { class: "value" }, Bh = { class: "value" }, Vh = ["value"], Hh = { "aria-labelledby": "unit-source-values" }, Uh = { class: "fields" }, Wh = { class: "wide" }, Gh = { id: "unit-known-armies" }, Kh = ["value"], qh = ["value"], Jh = { class: "wide" }, Yh = { class: "range" }, Xh = [
+}, Gh = { class: "stats" }, Kh = { class: "value" }, qh = { class: "value" }, Jh = { class: "value" }, Yh = { key: 0 }, Xh = { key: 1 }, Zh = { "aria-labelledby": "unit-current-formation" }, Qh = { class: "stats" }, $h = { class: "value" }, eg = { class: "value" }, tg = { class: "value" }, ng = ["value"], rg = { "aria-labelledby": "unit-source-values" }, ig = { class: "fields" }, ag = { class: "wide" }, og = { id: "unit-known-armies" }, sg = ["value"], cg = ["value"], lg = { class: "wide" }, ug = { class: "range" }, dg = [
 	"max",
 	"min",
 	"step"
-], Zh = ["max", "min"], Qh = ["max", "min"], $h = { class: "actions" }, eg = ["disabled"], tg = /*#__PURE__*/ js(/* @__PURE__ */ tr({
+], fg = ["max", "min"], pg = ["max", "min"], mg = { class: "actions" }, hg = ["disabled"], gg = /*#__PURE__*/ js(/* @__PURE__ */ tr({
 	__name: "UnitManagerApp",
 	props: {
 		actorName: {},
@@ -6688,7 +6837,7 @@ var fh = hs("unit-manager", () => {
 		save: { type: Function }
 	},
 	setup(e) {
-		let t = e, n = fh();
+		let t = e, n = Dh();
 		n.initialize(t.initialState), n.setAttachments(t.initialAttachments);
 		let r = Object.entries(Bs), i = ka(() => n.unit), a = ka(() => Math.round(n.configuration.individualTokenScale * 100));
 		async function o() {
@@ -6707,47 +6856,47 @@ var fh = hs("unit-manager", () => {
 			onSubmit: Ao(o, ["prevent"])
 		}, [
 			J("header", null, [J("h1", null, E(e.actorName) + " Unit", 1), s[12] ||= J("p", { class: "hint" }, " Current values respond to Wounds. Source values remain fixed until you save changes here. ", -1)]),
-			i.value.destroyed ? (K(), q("p", Oh, " This Unit has no remaining individuals and is destroyed. ")) : ra("", !0),
-			F(n).error ? (K(), q("p", kh, E(F(n).error), 1)) : ra("", !0),
-			J("dl", Ah, [
+			i.value.destroyed ? (K(), q("p", Uh, " This Unit has no remaining individuals and is destroyed. ")) : ra("", !0),
+			F(n).error ? (K(), q("p", Wh, E(F(n).error), 1)) : ra("", !0),
+			J("dl", Gh, [
 				J("div", null, [
 					s[13] ||= J("dt", null, "Individuals", -1),
-					J("dd", jh, E(i.value.currentIndividuals), 1),
+					J("dd", Kh, E(i.value.currentIndividuals), 1),
 					J("dd", null, "of " + E(i.value.source.startingIndividuals), 1)
 				]),
 				J("div", null, [
 					s[14] ||= J("dt", null, "Ranks", -1),
-					J("dd", Mh, E(i.value.ranks), 1),
+					J("dd", qh, E(i.value.ranks), 1),
 					J("dd", null, E(i.value.rankIncrement) + " individuals each", 1)
 				]),
 				J("div", null, [
 					s[15] ||= J("dt", null, "Attacks", -1),
-					J("dd", Nh, E(i.value.attacks), 1),
-					i.value.rankBonusCancelled ? (K(), q("dd", Ph, "Rank bonus cancelled by a flank or rear attack")) : (K(), q("dd", Fh, " +" + E(i.value.rankBonus) + " to attacks (" + E(i.value.extraFullRanks) + " full extra ranks) ", 1))
+					J("dd", Jh, E(i.value.attacks), 1),
+					i.value.rankBonusCancelled ? (K(), q("dd", Yh, "Rank bonus cancelled by a flank or rear attack")) : (K(), q("dd", Xh, " +" + E(i.value.rankBonus) + " to attacks (" + E(i.value.extraFullRanks) + " full extra ranks) ", 1))
 				])
 			]),
-			J("section", Ih, [
+			J("section", Zh, [
 				s[19] ||= J("h2", { id: "unit-current-formation" }, "Current formation", -1),
-				J("dl", Lh, [
-					J("div", null, [s[16] ||= J("dt", null, "Wounds", -1), J("dd", Rh, E(i.value.currentWounds) + " / " + E(i.value.maximumWounds), 1)]),
-					J("div", null, [s[17] ||= J("dt", null, "Unit Size", -1), J("dd", zh, E(F(Bs)[i.value.size]), 1)]),
-					J("div", null, [s[18] ||= J("dt", null, "Turning Cost", -1), J("dd", Bh, E(i.value.turningCost) + " Movement", 1)])
+				J("dl", Qh, [
+					J("div", null, [s[16] ||= J("dt", null, "Wounds", -1), J("dd", $h, E(i.value.currentWounds) + " / " + E(i.value.maximumWounds), 1)]),
+					J("div", null, [s[17] ||= J("dt", null, "Unit Size", -1), J("dd", eg, E(F(Bs)[i.value.size]), 1)]),
+					J("div", null, [s[18] ||= J("dt", null, "Turning Cost", -1), J("dd", tg, E(i.value.turningCost) + " Movement", 1)])
 				]),
 				J("progress", {
 					"aria-label": "Wounds",
 					max: 100,
 					value: F(n).woundPercentage
-				}, null, 8, Vh),
+				}, null, 8, ng),
 				s[20] ||= J("p", { class: "hint" }, " Change current Wounds on the actor sheet. A normal 180° turn costs twice the displayed Turning Cost; Directed Manoeuvre can reduce it to one cost. Movement spending, manoeuvre Tests, Attacks used, and flank or rear bonuses remain manual. ", -1)
 			]),
-			Y(Dh, {
+			Y(Hh, {
 				"detach-character": e.detachCharacter,
 				"save-attachments": e.saveAttachments
 			}, null, 8, ["detach-character", "save-attachments"]),
-			J("section", Hh, [
+			J("section", rg, [
 				s[41] ||= J("h2", { id: "unit-source-values" }, "Recorded source values", -1),
-				J("div", Uh, [
-					J("fieldset", Wh, [
+				J("div", ig, [
+					J("fieldset", ag, [
 						s[21] ||= J("legend", null, "Army", -1),
 						B(J("input", {
 							"onUpdate:modelValue": s[0] ||= (e) => F(n).configuration.army = e,
@@ -6757,10 +6906,10 @@ var fh = hs("unit-manager", () => {
 							placeholder: "Unassigned",
 							type: "text"
 						}, null, 512), [[Z, F(n).configuration.army]]),
-						J("datalist", Gh, [(K(!0), q(U, null, Er(e.knownArmies, (e) => (K(), q("option", {
+						J("datalist", og, [(K(!0), q(U, null, Er(e.knownArmies, (e) => (K(), q("option", {
 							key: e,
 							value: e
-						}, null, 8, Kh))), 128))]),
+						}, null, 8, sg))), 128))]),
 						s[22] ||= J("p", { class: "hint" }, " Units in the same army, and their attached characters, share one initiative slot. Type a new name to start another army; any number of armies can take part. ", -1)
 					]),
 					J("fieldset", null, [s[23] ||= J("legend", null, "Starting individuals", -1), B(J("input", {
@@ -6782,7 +6931,7 @@ var fh = hs("unit-manager", () => {
 					}, [(K(!0), q(U, null, Er(F(r), ([e, t]) => (K(), q("option", {
 						key: e,
 						value: e
-					}, E(t), 9, qh))), 128))], 512), [[wo, F(n).configuration.sourceSize]])]),
+					}, E(t), 9, cg))), 128))], 512), [[wo, F(n).configuration.sourceSize]])]),
 					J("fieldset", null, [s[25] ||= J("legend", null, "Source Wounds", -1), B(J("input", {
 						"onUpdate:modelValue": s[3] ||= (e) => F(n).configuration.sourceWounds = e,
 						"aria-label": "Source Wounds",
@@ -6843,16 +6992,16 @@ var fh = hs("unit-manager", () => {
 						]]),
 						s[31] ||= J("p", { class: "hint" }, " Positive values rotate clockwise. 0° preserves the source art; 180° turns downward-facing art toward the Unit’s front. ", -1)
 					]),
-					J("fieldset", Jh, [
+					J("fieldset", lg, [
 						s[32] ||= J("legend", null, "Individual token scale", -1),
-						J("div", Yh, [B(J("input", {
+						J("div", ug, [B(J("input", {
 							"onUpdate:modelValue": s[7] ||= (e) => F(n).configuration.individualTokenScale = e,
 							"aria-label": "Individual token scale",
 							max: F(Fs),
 							min: F(Ps),
 							step: F(Is),
 							type: "range"
-						}, null, 8, Xh), [[
+						}, null, 8, dg), [[
 							Z,
 							F(n).configuration.individualTokenScale,
 							void 0,
@@ -6871,7 +7020,7 @@ var fh = hs("unit-manager", () => {
 							required: "",
 							step: "0.05",
 							type: "number"
-						}, null, 8, Zh), [[
+						}, null, 8, fg), [[
 							Z,
 							F(n).configuration.imageOffsetX,
 							void 0,
@@ -6886,7 +7035,7 @@ var fh = hs("unit-manager", () => {
 							required: "",
 							step: "0.05",
 							type: "number"
-						}, null, 8, Qh), [[
+						}, null, 8, pg), [[
 							Z,
 							F(n).configuration.imageOffsetY,
 							void 0,
@@ -6912,14 +7061,14 @@ var fh = hs("unit-manager", () => {
 						}, null, 512), [[Z, F(n).configuration.baseOutlineColor]])
 					])
 				]),
-				J("div", $h, [J("button", { disabled: F(n).saving }, E(F(n).saving ? "Saving…" : "Save Unit"), 9, eg)])
+				J("div", mg, [J("button", { disabled: F(n).saving }, E(F(n).saving ? "Saving…" : "Save Unit"), 9, hg)])
 			])
 		], 32)) : ra("", !0);
 	}
 }), [["__scopeId", "data-v-c0848017"]]);
 // src/module/wfrp/unit/save-configuration.ts
-async function ng(e, t) {
-	let n = rm(t);
+async function _g(e, t) {
+	let n = vm(t);
 	if (n.length > 0) throw Error(n.join(" "));
 	let r = jc(e);
 	if (!r) throw Error(`${e.name} does not have a Unit trait.`);
@@ -6944,7 +7093,7 @@ async function ng(e, t) {
 			...i.source.tokenGeometry ? { tokenGeometry: i.source.tokenGeometry } : {},
 			...i.source.previousAutoCalcSize === void 0 ? {} : { previousAutoCalcSize: i.source.previousAutoCalcSize }
 		}
-	}, s = t.sourceWounds * t.startingIndividuals, c = im(a.maximumWounds, e.system.status.wounds.value, s);
+	}, s = t.sourceWounds * t.startingIndividuals, c = ym(a.maximumWounds, e.system.status.wounds.value, s);
 	await r.update({
 		[Cc]: o,
 		"system.specification.value": String(t.startingIndividuals)
@@ -6954,10 +7103,10 @@ async function ng(e, t) {
 	}, { [Ec]: !0 });
 	let l = Q(e);
 	if (!l) throw Error(`Could not prepare ${e.name}'s updated Unit state.`);
-	return await vm(e), await Am(e), l;
+	return await Nm(e), await Gm(e), l;
 }
 // src/module/apps/unit-manager/view/UnitManagementApplication.ts
-var rg = class extends Ic {
+var vg = class extends Ic {
 	static DEFAULT_OPTIONS = {
 		id: "fvtt-wfrp-drowsy-content-unit-manager",
 		position: {
@@ -6974,7 +7123,7 @@ var rg = class extends Ic {
 		super({ id: `fvtt-wfrp-drowsy-content-unit-manager-${e.id}` }), this.#e = e;
 	}
 	getVueComponent() {
-		return tg;
+		return gg;
 	}
 	getVueProps() {
 		let e = Q(this.#e);
@@ -6983,15 +7132,15 @@ var rg = class extends Ic {
 			actorName: this.#e.name,
 			detachCharacter: async (e) => (await Il(this.#e, e), zl(this.#e)),
 			initialAttachments: zl(this.#e),
-			knownArmies: Np(),
+			knownArmies: Jp(),
 			initialState: e,
 			saveAttachments: (e) => Rl(this.#e, e),
-			save: (e) => ng(this.#e, e)
+			save: (e) => _g(this.#e, e)
 		};
 	}
 };
 // src/module/wfrp/unit/actor-sheet.ts
-function ig(e, t) {
+function yg(e, t) {
 	let n = class extends e {
 		static DEFAULT_OPTIONS = {
 			actions: {
@@ -7026,14 +7175,14 @@ function ig(e, t) {
 		async _prepareContext(e) {
 			let t = await super._prepareContext(e);
 			return t.unit = {
-				...dh(Q(this.actor)),
+				...Eh(Q(this.actor)),
 				broken: Mu(this.actor),
 				musician: Bu(this.actor, "musician")?.name,
 				musicianBanked: Zu(this.actor)
 			}, t;
 		}
 		static async manageUnit() {
-			await new rg(this.actor).render(!0);
+			await new vg(this.actor).render(!0);
 		}
 		static async multiAttack() {
 			try {
@@ -7051,22 +7200,22 @@ function ig(e, t) {
 			await _c(this.actor, "rear", !e?.attackedFrom.rear);
 		}
 		static async unitVolley() {
-			await og(() => Su(this.actor));
+			await xg(() => Su(this.actor));
 		}
 		static async playMusic() {
-			await og(() => Qu(this.actor));
+			await xg(() => Qu(this.actor));
 		}
 		static async passMusicAdvantage() {
-			await og(() => $u(this.actor));
+			await xg(() => $u(this.actor));
 		}
 		static async breakTest() {
-			await og(() => Vu(this.actor));
+			await xg(() => Vu(this.actor));
 		}
 		static async killIndividual() {
-			await ag(this.actor, -1);
+			await bg(this.actor, -1);
 		}
 		static async reviveIndividual() {
-			await ag(this.actor, 1);
+			await bg(this.actor, 1);
 		}
 	};
 	return Object.defineProperty(n, "name", {
@@ -7074,13 +7223,13 @@ function ig(e, t) {
 		value: t
 	}), n;
 }
-async function ag(e, t) {
+async function bg(e, t) {
 	let n = Q(e);
 	if (!n) return;
-	let r = uh(n.currentWounds, n.source.wounds, n.maximumWounds, t);
-	r !== n.currentWounds && (await e.update({ "system.status.wounds.value": r }), await Am(e));
+	let r = Th(n.currentWounds, n.source.wounds, n.maximumWounds, t);
+	r !== n.currentWounds && (await e.update({ "system.status.wounds.value": r }), await Gm(e));
 }
-async function og(e) {
+async function xg(e) {
 	try {
 		await e();
 	} catch (e) {
@@ -7088,27 +7237,27 @@ async function og(e) {
 	}
 }
 // src/module/wfrp/unit/register-sheets.ts
-function sg() {
+function Sg() {
 	if (!game) throw Error("Cannot register Unit sheets before the game runtime is available.");
 	let t = game, n = foundry.applications.apps.DocumentSheetConfig, r = CONFIG.Actor.documentClass;
-	n.registerSheet(r, e, ig(t.wfrp4e.apps.ActorSheetWFRP4eCreature, "DrowsyUnitCreatureSheet"), {
+	n.registerSheet(r, e, yg(t.wfrp4e.apps.ActorSheetWFRP4eCreature, "DrowsyUnitCreatureSheet"), {
 		label: "Unit Creature Sheet",
 		makeDefault: !1,
 		types: ["creature"]
-	}), n.registerSheet(r, e, ig(t.wfrp4e.apps.ActorSheetWFRP4eNPC, "DrowsyUnitNpcSheet"), {
+	}), n.registerSheet(r, e, yg(t.wfrp4e.apps.ActorSheetWFRP4eNPC, "DrowsyUnitNpcSheet"), {
 		label: "Unit NPC Sheet",
 		makeDefault: !1,
 		types: ["npc"]
 	});
 }
 // src/module/init/register-hooks.ts
-function cg() {
-	dp(), lh(), Hooks.once("init", () => {
-		Nf(), If(), Af(), op(), Sp(), ef(), sg();
-	}), Hooks.once("setup", nf), ep(), Hooks.once("ready", async () => {
-		Tf();
+function Cg() {
+	Ep(), wh(), Rd(), Hooks.once("init", () => {
+		Jf(), Zf(), Gf(), xp(), Lp(), gf(), Sg();
+	}), Hooks.once("setup", vf), hp(), Hooks.once("ready", async () => {
+		Bf();
 		try {
-			await pf();
+			await Of();
 		} catch (e) {
 			console.error("Compendium sidebar tidy-up failed.", e), ui.notifications.error(`${t}: Compendium cleanup failed and may be incomplete. See the console for details.`, {
 				permanent: !0,
@@ -7118,4 +7267,4 @@ function cg() {
 	});
 }
 // src/module/init/index.ts
-cg();
+Cg();
