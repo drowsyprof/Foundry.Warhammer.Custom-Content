@@ -3,5 +3,14 @@
     "Preview": {
       "Title": "Drowsy's WFRP4e Custom Content"
     }
+  },
+  "TYPES": {
+    "Actor": {
+      "character": "Character"
+    },
+    "Item": {
+      "skill": "Skill",
+      "item": "Worthless Item"
+    }
   }
 }

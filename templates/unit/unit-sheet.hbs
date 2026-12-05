@@ -1,22 +1,23 @@
 <section class="tab {{tab.cssClass}}" data-group="primary" data-tab="{{tab.id}}">
-  <div
-    class="fvtt-wfrp-drowsy-content-root tw:flex tw:flex-col tw:gap-4 tw:p-4 tw:text-base-content"
-    data-theme="fvtt-wfrp-drowsy-content"
-  >
+  <div class="fvtt-wfrp-drowsy-content-unit">
     {{#if unit.active}}
+      {{#if unit.broken}}
+        <p class="unit-status error" role="alert">
+          This Unit is Broken and is Helpless: attacks against it follow WFRP's Helpless rules.
+        </p>
+      {{/if}}
       {{#if unit.destroyed}}
-        <div class="tw:dui-alert tw:dui-alert-error" role="alert">
-          <span>This Unit has no remaining individuals and is destroyed.</span>
-        </div>
+        <p class="unit-status error" role="alert">
+          This Unit has no remaining individuals and is destroyed.
+        </p>
       {{/if}}
 
-      <div class="tw:dui-stats tw:dui-stats-horizontal tw:w-full">
-        <div class="tw:dui-stat">
-          <div class="tw:dui-stat-title">Individuals</div>
-          <div class="tw:flex tw:items-center tw:gap-2">
+      <dl class="unit-stats">
+        <div>
+          <dt>Individuals</dt>
+          <dd class="unit-value unit-counter">
             <button
               aria-label="Kill one individual"
-              class="tw:dui-btn tw:dui-btn-square tw:dui-btn-xs"
               data-action="killIndividual"
               title="Kill one individual"
               type="button"
@@ -24,10 +25,9 @@
             >
               <span aria-hidden="true">−</span>
             </button>
-            <div class="tw:dui-stat-value">{{unit.currentIndividuals}}</div>
+            <span>{{unit.currentIndividuals}}</span>
             <button
               aria-label="Revive one individual"
-              class="tw:dui-btn tw:dui-btn-square tw:dui-btn-xs"
               data-action="reviveIndividual"
               title="Revive one individual"
               type="button"
@@ -35,73 +35,95 @@
             >
               <span aria-hidden="true">+</span>
             </button>
+          </dd>
+          <dd>of {{unit.startingIndividuals}}</dd>
+        </div>
+        <div>
+          <dt>Ranks</dt>
+          <dd class="unit-value">{{unit.ranks}}</dd>
+        </div>
+        <div>
+          <dt>Attacks</dt>
+          <dd class="unit-value">{{unit.attacks}}</dd>
+          {{#if unit.rankBonusCancelled}}
+            <dd>Rank bonus cancelled by a flank or rear attack</dd>
+          {{else}}
+            <dd>+{{unit.rankBonus}} to attacks ({{unit.extraFullRanks}} full extra ranks)</dd>
+          {{/if}}
+        </div>
+      </dl>
+
+      <div class="unit-details">
+        <section>
+          <h2>Current formation</h2>
+          <dl>
+            <dt>Wounds</dt><dd>{{unit.currentWounds}} / {{unit.maximumWounds}}</dd>
+            <dt>Unit Size</dt><dd>{{unit.size}}</dd>
+            <dt>Turning Cost</dt><dd>{{unit.turningCost}} Movement</dd>
+            <dt>Drilled</dt><dd>{{#if unit.drilled}}Applies{{else}}No{{/if}}</dd>
+          </dl>
+        </section>
+
+        {{#if unit.musician}}
+          <section>
+            <h2>Musician</h2>
+            <p>{{unit.musician}}: {{unit.musicianBanked}} Advantage banked</p>
+            <div class="unit-toggles">
+              <button data-action="playMusic" type="button">Play</button>
+              <button data-action="passMusicAdvantage" type="button">Pass Advantage</button>
+            </div>
+          </section>
+        {{/if}}
+
+        <section>
+          <h2>Attacked this round</h2>
+          <div class="unit-toggles">
+            <button
+              aria-pressed="{{unit.attackedFromFlank}}"
+              data-action="toggleFlankAttack"
+              type="button"
+            >
+              {{#if unit.attackedFromFlank}}Flank: yes{{else}}Flank: no{{/if}}
+            </button>
+            <button
+              aria-pressed="{{unit.attackedFromRear}}"
+              data-action="toggleRearAttack"
+              type="button"
+            >
+              {{#if unit.attackedFromRear}}Rear: yes{{else}}Rear: no{{/if}}
+            </button>
           </div>
-          <div class="tw:dui-stat-desc">of {{unit.startingIndividuals}}</div>
-        </div>
-        <div class="tw:dui-stat">
-          <div class="tw:dui-stat-title">Ranks</div>
-          <div class="tw:dui-stat-value">{{unit.ranks}}</div>
-        </div>
-        <div class="tw:dui-stat">
-          <div class="tw:dui-stat-title">Attacks</div>
-          <div class="tw:dui-stat-value">{{unit.attacks}}</div>
-          <div class="tw:dui-stat-desc">
-            +{{unit.rankBonusSL}}
-            SL after successful eligible Tests
-          </div>
-        </div>
+        </section>
+
+        <section>
+          <h2>Recorded source</h2>
+          <dl>
+            <dt>Size</dt><dd>{{unit.sourceSize}}</dd>
+            <dt>Wounds</dt><dd>{{unit.sourceWounds}}</dd>
+            <dt>Attacks</dt><dd>{{unit.sourceAttacks}}</dd>
+            <dt>Movement</dt><dd>{{unit.sourceMovement}}</dd>
+          </dl>
+        </section>
       </div>
 
-      <div class="tw:grid tw:grid-cols-1 tw:gap-4 tw:md:grid-cols-2">
-        <article class="tw:dui-card tw:dui-card-border tw:dui-card-sm">
-          <div class="tw:dui-card-body">
-            <h2 class="tw:dui-card-title">Current formation</h2>
-            <dl class="tw:grid tw:grid-cols-2 tw:gap-2">
-              <dt>Wounds</dt><dd>{{unit.currentWounds}} / {{unit.maximumWounds}}</dd>
-              <dt>Unit Size</dt><dd>{{unit.size}}</dd>
-              <dt>Turning Cost</dt><dd>{{unit.turningCost}} Movement</dd>
-            </dl>
-          </div>
-        </article>
+      <p class="unit-note" role="note">
+        Foundry updates casualties, Ranks, Attacks, the rank bonus, Size, footprint, and formation
+        art. The rank bonus is +10 to the Unit's attacks per full rank behind the first, and a flank
+        or rear attack this round cancels it. Attackers on the Unit's flank or rear get +10
+        automatically. Spend Movement for turns, resolve Directed Manoeuvre, and track Attacks used
+        manually.
+      </p>
 
-        <article class="tw:dui-card tw:dui-card-border tw:dui-card-sm">
-          <div class="tw:dui-card-body">
-            <h2 class="tw:dui-card-title">Recorded source</h2>
-            <dl class="tw:grid tw:grid-cols-2 tw:gap-2">
-              <dt>Size</dt><dd>{{unit.sourceSize}}</dd>
-              <dt>Wounds</dt><dd>{{unit.sourceWounds}}</dd>
-              <dt>Attacks</dt><dd>{{unit.sourceAttacks}}</dd>
-              <dt>Movement</dt><dd>{{unit.sourceMovement}}</dd>
-            </dl>
-          </div>
-        </article>
-      </div>
-
-      <div class="tw:dui-alert tw:dui-alert-info" role="note">
-        <span>
-          Foundry updates casualties, Ranks, Attacks, Rank Bonus SL, Size, footprint, and formation
-          art. The Rank Bonus is active by default for attacks and Leadership, optional on other
-          Fellowship Tests, and never applies to defense. Spend Movement for turns, resolve Directed
-          Manoeuvre, track Attacks used, and apply flank (+20) or rear (+40) bonuses manually.
-        </span>
-      </div>
-
-      <div class="tw:flex tw:flex-wrap tw:gap-2">
-        <button
-          class="tw:dui-btn tw:dui-btn-primary tw:dui-btn-sm"
-          data-action="multiAttack"
-          type="button"
-        >
-          Resolve Multiple Attacks
-        </button>
-        <button class="tw:dui-btn tw:dui-btn-sm" data-action="manageUnit" type="button">
-          Manage Unit
-        </button>
+      <div class="unit-actions">
+        <button data-action="unitVolley" type="button">Unit Volley</button>
+        <button data-action="breakTest" type="button">Break Test</button>
+        <button data-action="multiAttack" type="button">Resolve Multiple Attacks</button>
+        <button data-action="manageUnit" type="button">Manage Unit</button>
       </div>
     {{else}}
-      <div class="tw:dui-alert tw:dui-alert-warning" role="alert">
-        <span>Drag the Unit trait onto this actor to initialize its formation.</span>
-      </div>
+      <p class="unit-status warning" role="alert">
+        Drag the Unit trait onto this actor to initialize its formation.
+      </p>
     {{/if}}
   </div>
 </section>
