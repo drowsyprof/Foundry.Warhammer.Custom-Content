@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mass Combat: Unit Rules for Warhammer Fantasy Roleplay, Fourth Edition</title>
+<style>
+/* Print and screen styles for the standalone rulebook. Inlined into the generated HTML. */
+
+:root {
+  --ink: #241a12;
+  --blood: #6b0f0f;
+  --blood-dark: #4a0404;
+  --gold: #9a7a3a;
+  --parchment: #f6eedb;
+  --parchment-deep: #ead9b4;
+  --rule: #b9a27a;
+  --body-font: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --display-font: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+
+@page {
+  size: letter;
+  margin: 0.8in 0.85in 0.85in;
+
+  @bottom-right {
+    content: counter(page);
+    font: 9pt var(--body-font);
+    color: #6d5a43;
+  }
+
+  @bottom-left {
+    font: italic 9pt var(--body-font);
+    color: #6d5a43;
+  }
+}
+
+@page :first {
+  margin: 0;
+
+  @bottom-right {
+    content: none;
+  }
+
+  @bottom-left {
+    content: none;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 10.5pt/1.45 var(--body-font);
+  hyphens: auto;
+}
+
+@media screen {
+  html {
+    background: #d9cfbd;
+  }
+
+  body > section,
+  body > nav {
+    max-width: 8.5in;
+    margin: 0.4in auto;
+    padding: 0.8in 0.85in;
+    background: #fffdf8;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 25%);
+  }
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Cover */
+
+.cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 11in;
+  padding: 1in;
+  text-align: center;
+  background: radial-gradient(ellipse at center, var(--parchment) 45%, var(--parchment-deep) 100%);
+  border: 0.18in solid var(--blood-dark);
+  outline: 2px solid var(--gold);
+  outline-offset: -0.3in;
+  break-after: page;
+}
+
+@media screen {
+  body > .cover {
+    height: auto;
+    min-height: 10in;
+    padding: 1in;
+    background: radial-gradient(
+      ellipse at center,
+      var(--parchment) 45%,
+      var(--parchment-deep) 100%
+    );
+  }
+}
+
+.cover-series {
+  margin: 0;
+  font: small-caps 600 14pt var(--display-font);
+  letter-spacing: 0.2em;
+  color: var(--gold);
+}
+
+.cover-rule {
+  width: 60%;
+  height: 0.12in;
+  margin: 0.3in 0;
+  border-top: 2px solid var(--blood-dark);
+  border-bottom: 1px solid var(--gold);
+}
+
+.cover-title {
+  margin: 0;
+  font: 700 54pt/1.05 var(--display-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blood-dark);
+}
+
+.cover-subtitle {
+  margin: 0.15in 0 0;
+  font: italic 16pt var(--display-font);
+}
+
+.cover-meta {
+  margin: 0.2in 0 0;
+  font: small-caps 12pt var(--display-font);
+  letter-spacing: 0.1em;
+}
+
+.cover-notice {
+  max-width: 4.6in;
+  margin: 1.4in 0 0;
+  font-size: 8pt;
+  color: #6d5a43;
+}
+
+/* Headings */
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display-font);
+  color: var(--blood);
+  break-after: avoid;
+}
+
+h1 {
+  margin: 0 0 0.25in;
+  padding-bottom: 0.08in;
+  font-size: 26pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--blood-dark);
+  border-bottom: 3px double var(--blood-dark);
+}
+
+h2 {
+  margin: 0.28in 0 0.08in;
+  font-size: 15pt;
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--rule);
+}
+
+h3 {
+  margin: 0.2in 0 0.05in;
+  font-size: 12pt;
+}
+
+h4 {
+  margin: 0.15in 0 0.04in;
+  font-size: 10.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+p {
+  margin: 0 0 0.09in;
+  text-align: justify;
+}
+
+ul,
+ol {
+  margin: 0 0 0.1in;
+  padding-left: 0.25in;
+}
+
+li {
+  margin-bottom: 0.03in;
+}
+
+strong {
+  color: #1a0f08;
+}
+
+/* Chapters */
+
+.chapter,
+.appendix {
+  break-before: page;
+}
+
+.chapter > h1 + p::first-letter,
+.appendix > h1 + p::first-letter {
+  float: left;
+  margin: 0.03in 0.06in 0 0;
+  font: 700 38pt/0.85 var(--display-font);
+  color: var(--blood-dark);
+}
+
+/* Contents */
+
+.contents {
+  break-before: page;
+}
+
+.contents ol {
+  list-style: none;
+  padding: 0;
+}
+
+.contents .toc-chapter {
+  margin: 0.14in 0 0;
+  font: 600 13pt var(--display-font);
+  color: var(--blood);
+}
+
+.contents .toc-chapter ol {
+  margin: 0.03in 0 0 0.2in;
+  font: 400 10pt var(--body-font);
+  color: var(--ink);
+}
+
+.contents .toc-chapter li {
+  display: inline;
+}
+
+.contents .toc-chapter li + li::before {
+  content: " · ";
+  color: var(--gold);
+}
+
+/* Tables */
+
+table {
+  width: 100%;
+  margin: 0.08in 0 0.16in;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+td:first-child {
+  white-space: nowrap;
+}
+
+th {
+  padding: 0.05in 0.08in;
+  text-align: left;
+  font-family: var(--display-font);
+  font-variant: small-caps;
+  color: #fff;
+  background: var(--blood-dark);
+}
+
+td {
+  padding: 0.04in 0.08in;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+tbody tr:nth-child(even) td {
+  background: var(--parchment);
+}
+
+/* Boxes */
+
+.box {
+  margin: 0.14in 0;
+  padding: 0.12in 0.16in 0.06in;
+  background: var(--parchment);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--blood-dark);
+  break-inside: avoid;
+}
+
+.box-title {
+  margin: 0 0 0.05in;
+  font: 700 10.5pt var(--display-font);
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--blood-dark);
+  text-align: left;
+}
+
+.box-example {
+  background: #fbf7ee;
+  border-left-color: var(--gold);
+  font-style: italic;
+}
+
+.box-example strong {
+  font-style: normal;
+}
+
+.box-formula {
+  text-align: center;
+  border-left-width: 1px;
+  border-top: 3px double var(--blood-dark);
+  border-bottom: 3px double var(--blood-dark);
+}
+
+.box-formula p {
+  text-align: center;
+}
+
+.box-designer {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  font-style: italic;
+}
+
+blockquote {
+  margin: 0.12in 0.25in;
+  font-style: italic;
+}
+
+@page { @bottom-left { content: "Mass Combat"; } }
+</style>
+</head>
+<body>
+<section class="cover">
+  <p class="cover-series">Drowsy's WFRP4e Custom Content</p>
+  <div class="cover-rule"></div>
+  <h1 class="cover-title">Mass Combat</h1>
+  <p class="cover-subtitle">Unit Rules for Warhammer Fantasy Roleplay, Fourth Edition</p>
+  <div class="cover-rule"></div>
+  <p class="cover-meta">By DrowsyProf · Version 2.0.0</p>
+  <p class="cover-notice">An unofficial fan supplement. Warhammer Fantasy Roleplay is a trademark of
+  Games Workshop Limited, published under licence by Cubicle 7 Entertainment. You will need the
+  WFRP Fourth Edition Rulebook to use these rules.</p>
+</section>
+<nav class="contents"><h1 id="contents">Contents</h1><ol><li class="toc-chapter"><a href="#introduction">Introduction</a><ol><li><a href="#battles-without-changing-games">Battles Without Changing Games</a></li><li><a href="#what-you-need">What You Need</a></li><li><a href="#the-design-in-brief">The Design in Brief</a></li><li><a href="#how-this-book-is-organised">How This Book Is Organised</a></li><li><a href="#terms-used-in-this-book">Terms Used in This Book</a></li></ol></li><li class="toc-chapter"><a href="#the-unit-trait">The Unit Trait</a><ol><li><a href="#forming-a-unit">Forming a Unit</a></li><li><a href="#champion">Champion</a></li><li><a href="#summary-of-unit-effects">Summary of Unit Effects</a></li></ol></li><li class="toc-chapter"><a href="#wounds-and-casualties">Wounds and Casualties</a><ol><li><a href="#wounds-and-individuals">Wounds and Individuals</a></li><li><a href="#removing-and-restoring-individuals">Removing and Restoring Individuals</a></li><li><a href="#critical-wounds">Critical Wounds</a></li><li><a href="#heavy-losses">Heavy Losses</a></li><li><a href="#conditions">Conditions</a></li></ol></li><li class="toc-chapter"><a href="#ranks-and-unit-size">Ranks and Unit Size</a><ol><li><a href="#rank-width">Rank Width</a></li><li><a href="#ranks">Ranks</a></li><li><a href="#packing-and-current-unit-size">Packing and Current Unit Size</a></li><li><a href="#effects-of-current-unit-size">Effects of Current Unit Size</a></li></ol></li><li class="toc-chapter"><a href="#fighting-with-units">Fighting with Units</a><ol><li><a href="#frontage">Frontage</a></li><li><a href="#attacks">Attacks</a></li><li><a href="#the-unit-volley">The Unit Volley</a></li><li><a href="#the-rank-bonus">The Rank Bonus</a></li><li><a href="#drilled">Drilled</a></li><li><a href="#shooting">Shooting</a></li></ol></li><li class="toc-chapter"><a href="#facing-and-movement">Facing and Movement</a><ol><li><a href="#space-and-facing">Space and Facing</a></li><li><a href="#flank-and-rear-attacks">Flank and Rear Attacks</a></li><li><a href="#turning">Turning</a></li><li><a href="#directed-manoeuvre">Directed Manoeuvre</a></li><li><a href="#tiny-formations">Tiny Formations</a></li></ol></li><li class="toc-chapter"><a href="#the-battle-round">The Battle Round</a><ol><li><a href="#armies">Armies</a></li><li><a href="#initiative">Initiative</a></li><li><a href="#charges">Charges</a></li><li><a href="#stand-and-shoot">Stand and Shoot</a></li><li><a href="#broken-units">Broken Units</a></li></ol></li><li class="toc-chapter"><a href="#break-tests">Break Tests</a><ol><li><a href="#when-to-test">When to Test</a></li><li><a href="#the-break-test">The Break Test</a></li><li><a href="#the-standard-bearer">The Standard Bearer</a></li><li><a href="#failing-a-break-test">Failing a Break Test</a></li></ol></li><li class="toc-chapter"><a href="#characters-and-command">Characters and Command</a><ol><li><a href="#joining-a-unit">Joining a Unit</a></li><li><a href="#the-command-group">The Command Group</a></li></ol></li><li class="toc-chapter"><a href="#war-machines">War Machines</a><ol><li><a href="#templates">Templates</a></li><li><a href="#firing">Firing</a></li><li><a href="#misfires">Misfires</a></li><li><a href="#crews">Crews</a></li><li><a href="#the-machines">The Machines</a></li></ol></li><li class="toc-chapter"><a href="#quick-reference">Quick Reference</a><ol><li><a href="#formulas">Formulas</a></li><li><a href="#rank-width-and-turning-cost">Rank Width and Turning Cost</a></li><li><a href="#current-unit-size">Current Unit Size</a></li><li><a href="#modifiers">Modifiers</a></li><li><a href="#reminders">Reminders</a></li></ol></li><li class="toc-chapter"><a href="#appendix-foundry-vtt">Appendix: Foundry VTT</a><ol><li><a href="#creating-a-unit">Creating a Unit</a></li><li><a href="#the-unit-token">The Unit Token</a></li><li><a href="#what-is-automated">What Is Automated</a></li><li><a href="#known-issue-champion-and-ranged-attacks">Known Issue: Champion and Ranged Attacks</a></li><li><a href="#module-api">Module API</a></li></ol></li></ol></nav>
+<section class="chapter">
+<h1 id="introduction">Introduction</h1>
+<p>The Old World is not won by lone heroes alone. Behind every Witch Hunter stands a mob of
+torch-bearing villagers; behind every Greenskin Warboss, a howling tide of Goblins. The standard
+Warhammer Fantasy Roleplay rules track every combatant individually, which is exactly right for a
+tavern brawl and exactly wrong for a column of State Troops marching on a beastman herd.</p>
+<p>This supplement lets the Game Master field a formed body of many identical creatures as a single
+combatant called a <strong>Unit</strong>. A Unit fights, moves, and suffers casualties as one, while still using
+the familiar Characteristics, Skills, Tests, and Size rules of the WFRP Fourth Edition Rulebook.</p>
+<h2 id="battles-without-changing-games">Battles Without Changing Games</h2>
+<p>These rules aim to capture the feel of <em>Warhammer Fantasy Battles</em>: blocks of rank-and-file troops,
+the weight of a deep formation, the danger of being caught in the flank, a regiment&#39;s nerve breaking
+under fire, and the slow wheel of a line turning to meet a new threat. They do this without leaving
+Warhammer Fantasy Roleplay behind.</p>
+<p>WFRP Fourth Edition remains the engine. A Unit is built from an ordinary creature or NPC profile,
+attacks with its ordinary Skills, and takes ordinary Damage. Player Characters need no conversion to
+a separate wargame profile, and no second rules system to learn: the same character who haggles in
+the market can lead a charge into a Unit of Orcs, take up the standard of a Unit of militia, or
+stand against one alone, all at the same table and in the same combat rounds.</p>
+<h2 id="what-you-need">What You Need</h2>
+<p>These rules extend the <em>WFRP Fourth Edition Rulebook</em>. They do not replace any part of it. Anything
+not described here works exactly as normal.</p>
+<h2 id="the-design-in-brief">The Design in Brief</h2>
+<ul>
+<li><strong>One profile, many bodies.</strong> A Unit uses the profile of a single <em>source creature</em>. Its Wounds
+are multiplied by the number of individuals it contains.</li>
+<li><strong>Casualties are Wounds.</strong> Damage removes individuals as whole creatures&#39; worth of Wounds are
+lost. There is no separate casualty track.</li>
+<li><strong>Weight of numbers.</strong> Every model in contact attacks, the rank behind supports them, and full
+ranks add to the Unit&#39;s chance to hit.</li>
+<li><strong>One roll for many blows.</strong> A Unit&#39;s attacks are rolled together as a <em>volley</em> of d10s against a
+single defence roll.</li>
+<li><strong>Bigger formations are bigger creatures.</strong> As a Unit grows, it uses a larger Size, with every
+normal effect of that Size.</li>
+<li><strong>Formations have a front.</strong> Units have facing, suffer when flanked, and must spend Movement to
+turn.</li>
+<li><strong>Nerve matters.</strong> A Unit that takes heavy losses must test to hold, and a broken Unit is
+helpless.</li>
+<li><strong>Heroes lead from the ranks.</strong> Characters can join a Unit as its Champion, Standard Bearer, or
+Musician.</li>
+<li><strong>Every bonus is a flat step of 10.</strong> Except for the standard bearer&#39;s Leadership, every modifier
+in this book adds or subtracts 10 or 20 from the target number, never SL.</li>
+</ul>
+<h2 id="how-this-book-is-organised">How This Book Is Organised</h2>
+<ul>
+<li><strong>The Unit Trait</strong> explains how to form a Unit and introduces the Champion rule.</li>
+<li><strong>Wounds and Casualties</strong> covers Wounds, individuals, Critical Wounds, and Conditions.</li>
+<li><strong>Ranks and Unit Size</strong> explains how a formation is laid out and how big it counts as.</li>
+<li><strong>Fighting with Units</strong> covers frontage, the Unit Volley, the rank bonus, and shooting.</li>
+<li><strong>Facing and Movement</strong> covers space, flanks, turning, and manoeuvres.</li>
+<li><strong>The Battle Round</strong> covers army initiative, charges, and Stand and Shoot.</li>
+<li><strong>Break Tests</strong> explains when a Unit&#39;s nerve fails and what happens next.</li>
+<li><strong>Characters and Command</strong> covers characters who join a Unit and its command group.</li>
+<li><strong>War Machines</strong> presents cannons, catapults, and other engines built to hurt formed troops.</li>
+<li><strong>Quick Reference</strong> collects every table and formula in one place.</li>
+<li><strong>Appendix: Foundry VTT</strong> describes the optional automation in Drowsy&#39;s WFRP4e Custom Content
+module. You never need Foundry to use these rules.</li>
+</ul>
+<h2 id="terms-used-in-this-book">Terms Used in This Book</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Source creature</strong></td>
+<td>The single creature whose profile the Unit uses.</td>
+</tr>
+<tr>
+<td><strong>Source values</strong></td>
+<td>The source creature&#39;s Size, Wounds, Attacks, and Movement, recorded once.</td>
+</tr>
+<tr>
+<td><strong>Starting Individuals</strong></td>
+<td>How many creatures the Unit began with.</td>
+</tr>
+<tr>
+<td><strong>Current Individuals</strong></td>
+<td>How many creatures remain, worked out from the Unit&#39;s current Wounds.</td>
+</tr>
+<tr>
+<td><strong>Model</strong></td>
+<td>One body in the formation: an individual, or a character who has joined it.</td>
+</tr>
+<tr>
+<td><strong>Rank Width</strong></td>
+<td>How many models stand side by side in one rank, based on Source Size.</td>
+</tr>
+<tr>
+<td><strong>Full Rank</strong></td>
+<td>A rank with every place filled.</td>
+</tr>
+<tr>
+<td><strong>Frontage</strong></td>
+<td>How many of a Unit&#39;s models can fight one target.</td>
+</tr>
+<tr>
+<td><strong>Current Unit Size</strong></td>
+<td>The Size the whole Unit currently counts as.</td>
+</tr>
+<tr>
+<td><strong>Army</strong></td>
+<td>All the Units fighting on one side, sharing an initiative slot.</td>
+</tr>
+<tr>
+<td><strong>Broken</strong></td>
+<td>A Unit whose nerve has failed. Broken Units are always Helpless.</td>
+</tr>
+</tbody></table>
+<aside class="box box-designer"><p class="box-title">Designer&#39;s Note</p><p>This book is a living document. As the mass combat rules grow, new chapters will be added here, and
+the version number on the cover will change with each update.</p>
+</aside>
+</section>
+<section class="chapter">
+<h1 id="the-unit-trait">The Unit Trait</h1>
+<p><strong>Unit</strong> is a new Creature Trait. It represents a formed body of many identical creatures (a
+regiment of Halberdiers, a pack of Giant Rats, a herd of Ungor) fighting as one. Any Creature or NPC
+profile can become a Unit.</p>
+<h2 id="forming-a-unit">Forming a Unit</h2>
+<p>To form a Unit, start from the profile of one <strong>source creature</strong> and decide how many individuals
+the Unit contains. Then record the following <strong>source values</strong>:</p>
+<ul>
+<li><strong>Source Size</strong>, the source creature&#39;s unmodified Size.</li>
+<li><strong>Source Wounds</strong>, the source creature&#39;s maximum Wounds.</li>
+<li><strong>Source Attacks</strong>, the source creature&#39;s number of Attacks (usually 1 for creatures without the
+Attacks trait).</li>
+<li><strong>Source Movement</strong>, the source creature&#39;s Movement.</li>
+<li><strong>Starting Individuals</strong>, the number of creatures in the Unit when it forms.</li>
+</ul>
+<p>The trait is written <strong>Unit (<em>Starting Individuals</em>)</strong>; for example, a band of thirty Goblins has
+<strong>Unit (30)</strong>.</p>
+<aside class="box box-sidebar"><p class="box-title">Source Values Never Change</p><p>Every calculation in this book uses the recorded source values. A Unit&#39;s Size, Wounds, and Attacks
+rise and fall over a battle, but <strong>never replace Source Size with Current Unit Size</strong>, or any other
+source value with the Unit&#39;s current value. Source values change only if the GM deliberately
+re-forms the Unit.</p>
+</aside>
+<h2 id="champion">Champion</h2>
+<p>Every Unit has the <strong>Champion</strong> trait. If a Unit wins an Opposed Test while <em>defending</em> in melee
+combat, it causes Damage just as if it were the attacker.</p>
+<p>Unit melee is therefore a back-and-forth in which every exchange makes progress: whichever side wins
+the Opposed Test causes Damage. A Unit can never be whittled away by a lone attacker who suffers
+nothing in return.</p>
+<p>Champion applies only to melee. A Unit that wins an Opposed Test against a ranged attack simply
+avoids the shot.</p>
+<h2 id="summary-of-unit-effects">Summary of Unit Effects</h2>
+<p>A Unit gains the following, each described in its own chapter:</p>
+<table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>Chapter</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Multiplied Wounds; immunity to Critical Wounds</td>
+<td>Wounds and Casualties</td>
+</tr>
+<tr>
+<td>Ranks and a larger Current Unit Size</td>
+<td>Ranks and Unit Size</td>
+</tr>
+<tr>
+<td>Volleys of attacks and the rank bonus</td>
+<td>Fighting with Units</td>
+</tr>
+<tr>
+<td>Facing, flanks, and turning</td>
+<td>Facing and Movement</td>
+</tr>
+<tr>
+<td>Army initiative and charge reactions</td>
+<td>The Battle Round</td>
+</tr>
+<tr>
+<td>Break Tests when losses mount</td>
+<td>Break Tests</td>
+</tr>
+<tr>
+<td>Characters in the ranks and a command group</td>
+<td>Characters and Command</td>
+</tr>
+</tbody></table>
+</section>
+<section class="chapter">
+<h1 id="wounds-and-casualties">Wounds and Casualties</h1>
+<p>A Unit does not track each soldier separately. Instead, its Wounds represent the whole formation,
+and the number of creatures still standing is worked out from them.</p>
+<h2 id="wounds-and-individuals">Wounds and Individuals</h2>
+<aside class="box box-formula"><p><strong>Maximum Wounds = Source Wounds × Starting Individuals</strong></p>
+<p><strong>Current Individuals = Current Wounds ÷ Source Wounds, rounded up</strong></p>
+</aside>
+<p>Damage and healing are applied to the Unit&#39;s Wounds normally. Whenever the number of Current
+Individuals changes, recalculate everything that depends on it: Ranks, Attacks, Rank Bonus SL, and
+Current Unit Size.</p>
+<p>A partially wounded final creature still counts as a whole individual. At <strong>0 Wounds</strong>, the Unit has
+no individuals left and is destroyed.</p>
+<p>Characters who have joined the Unit keep their own Wounds and are never part of this calculation.
+Damage to the Unit&#39;s Wounds removes its rank-and-file individuals; a character is lost only when the
+character itself is killed or removed (see Characters and Command).</p>
+<aside class="box box-example"><p class="box-title">Example</p><p>A Unit of Halberdiers has Source Wounds 12. At 13 Wounds it has 2 individuals: one unhurt
+and one badly wounded. At exactly 12 Wounds it has only 1 individual left.</p>
+</aside>
+<h2 id="removing-and-restoring-individuals">Removing and Restoring Individuals</h2>
+<p>Some effects remove or restore a whole individual rather than dealing Damage. To <strong>remove one
+individual</strong>, subtract exactly one Source Wounds value from Current Wounds. Any partial damage
+already on the Unit stays where it is. If the final individual has fewer Wounds than its full Source
+Wounds, removing it reduces the Unit to 0 Wounds and destroys it.</p>
+<p>To <strong>restore one individual</strong>, add exactly one Source Wounds value to Current Wounds. A Unit can
+never exceed its Maximum Wounds or its Starting Individuals.</p>
+<h2 id="critical-wounds">Critical Wounds</h2>
+<p>A Unit is immune to Critical Wounds. Whenever a Unit would suffer a Critical Wound, it <strong>loses one
+individual</strong> instead. Do not roll on the Critical Wound tables.</p>
+<aside class="box box-optional"><p class="box-title">Casualties at the End of the Turn</p><p>At the table, tracking both a Unit&#39;s Wounds and its models can be fiddly. With this rule you track
+only the models it has left.</p>
+<ul>
+<li>During each turn, keep a running total of the Damage the Unit suffers, applying Toughness Bonus and
+Armour to every hit as normal.</li>
+<li>At the end of the turn, divide the total by Source Wounds and round to the nearest whole number,
+rounding halves up. Remove that many individuals and discard the remainder.</li>
+</ul>
+<p>Every hit landed during the turn counts toward the total, so a character with extra attacks from
+Frenzy, Dual Wielder, or the Attacks trait combines them before you check for kills.</p>
+<p>Nothing else changes. A Critical Wound still removes one individual at once, and Break Tests still
+count the models lost over the round.</p>
+<p><strong>Example:</strong> against Halberdiers with Source Wounds 12, a hero&#39;s single hit for 6 Damage is half an
+individual, so it kills one. Two Frenzied hits of 4 Damage total 8 and also kill one. A volley that deals
+40 Damage in total kills 3 (40 ÷ 12 = 3.3).</p>
+</aside>
+<h2 id="heavy-losses">Heavy Losses</h2>
+<p>A Unit that loses a quarter or more of its models in a single round must take a Break Test at the
+end of that round. See Break Tests.</p>
+<h2 id="conditions">Conditions</h2>
+<p>Units are not immune to Conditions such as <em>Stunned</em> or <em>Fatigued</em>, but a Condition should be
+applied to a Unit only when it reasonably affects <strong>everyone</strong> in the formation. The GM decides
+whether that is true each time.</p>
+<p>When only one member of the Unit would be affected, consider one of these treatments instead:</p>
+<ul>
+<li><strong>Count it as a casualty.</strong> A single Stunned member is usually best treated as one individual
+removed.</li>
+<li><strong>Wear the Unit down.</strong> A single Fatigued member is usually best represented by some additional
+Wounds as the formation slows or tires, rather than weakening the whole Unit.</li>
+<li><strong>Split the member out.</strong> Remove one individual from the Unit, place a single copy of the source
+creature beside it, and apply the Condition to that creature alone.</li>
+</ul>
+<p>These are guidelines, not requirements. The simplest resolution is usually to count the affected
+member as a casualty or to split them out as a separate creature.</p>
+</section>
+<section class="chapter">
+<h1 id="ranks-and-unit-size">Ranks and Unit Size</h1>
+<p>A Unit is not a loose crowd. Its models stand shoulder to shoulder in ranks, one behind another,
+with the front rank facing the enemy. How wide those ranks are, and how many are full, decides how
+hard the Unit hits; how tightly its models pack decides how big it counts as.</p>
+<h2 id="rank-width">Rank Width</h2>
+<p>The number of models standing side by side in each rank depends on Source Size.</p>
+<table>
+<thead>
+<tr>
+<th>Source Size</th>
+<th>Rank Width</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tiny, Little, Small, or Average</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Enormous</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Monstrous</td>
+<td>1</td>
+</tr>
+</tbody></table>
+<h2 id="ranks">Ranks</h2>
+<p>Models fill the formation rank by rank, from the front. Every model counts, including any
+characters who have joined the Unit.</p>
+<aside class="box box-formula"><p><strong>Ranks = Models ÷ Rank Width, rounded up</strong></p>
+<p><strong>Full Ranks = Models ÷ Rank Width, rounded down</strong></p>
+</aside>
+<p>A rank is <strong>full</strong> when every place in it is filled. The rear rank of a Unit is often only partly
+filled; it still counts as a rank, but not as a full one. The first full rank is the Unit&#39;s fighting
+line. Every full rank behind it is an <strong>extra rank</strong>, and extra ranks are what give a Unit its weight.</p>
+<aside class="box box-formula"><p><strong>Extra Ranks = Full Ranks − 1 (minimum 0)</strong></p>
+</aside>
+<aside class="box box-example"><p class="box-title">Example</p><p>Thirty Halberdiers stand 5 wide in 6 full ranks, giving them 5 extra ranks. After losing 7
+individuals, 23 remain: 4 full ranks of 5 and a rear rank of 3, for 5 ranks in all but only 3 extra
+ranks.</p>
+</aside>
+<h2 id="packing-and-current-unit-size">Packing and Current Unit Size</h2>
+<p>A mass of creatures occupies more space, is easier to hit, and tramples smaller foes much as a
+single larger creature would. A Unit therefore has a <strong>Current Unit Size</strong>.</p>
+<p>Models in a Unit stand on packed bases, each half the width of the source creature&#39;s normal space, so
+<strong>four models pack into the space of one creature</strong> of the Source Size. Current Unit Size is the
+largest Size whose normal space fits inside the area the Unit&#39;s packed individuals cover. It is never
+smaller than the Source Size.</p>
+<p>To find Current Unit Size, find the Unit&#39;s Source Size in the left column, then read across to the
+column containing its Current Individuals. That column heading is its Current Unit Size.</p>
+<table>
+<thead>
+<tr>
+<th>Source Size</th>
+<th>Tiny</th>
+<th>Little</th>
+<th>Small</th>
+<th>Average</th>
+<th>Large</th>
+<th>Enormous</th>
+<th>Monstrous</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tiny</td>
+<td>1–11</td>
+<td>12–28</td>
+<td>29–44</td>
+<td>45–177</td>
+<td>178–399</td>
+<td>400–711</td>
+<td>712+</td>
+</tr>
+<tr>
+<td>Little</td>
+<td>—</td>
+<td>1–10</td>
+<td>11–15</td>
+<td>16–63</td>
+<td>64–143</td>
+<td>144–255</td>
+<td>256+</td>
+</tr>
+<tr>
+<td>Small</td>
+<td>—</td>
+<td>—</td>
+<td>1–6</td>
+<td>7–24</td>
+<td>25–56</td>
+<td>57–99</td>
+<td>100+</td>
+</tr>
+<tr>
+<td>Average</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1–15</td>
+<td>16–35</td>
+<td>36–63</td>
+<td>64+</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1–8</td>
+<td>9–15</td>
+<td>16+</td>
+</tr>
+<tr>
+<td>Enormous</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1–7</td>
+<td>8+</td>
+</tr>
+<tr>
+<td>Monstrous</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1+</td>
+</tr>
+</tbody></table>
+<aside class="box box-sidebar"><p class="box-title">Why the Odd Numbers?</p><p>The thresholds come from area. Four packed Average models fill one Average space, so 16 fill the 2 ×
+2 space of a Large creature, 36 the 3 × 3 space of an Enormous one, and 64 the 4 × 4 space of a
+Monstrous one. Smaller creatures occupy less than a full square in WFRP, so their thresholds are less
+round.</p>
+</aside>
+<h2 id="effects-of-current-unit-size">Effects of Current Unit Size</h2>
+<p>Apply <strong>every</strong> normal effect of Current Unit Size from the WFRP Rulebook, exactly as if the Unit
+were a single creature of that Size. Current Unit Size changes as the Unit gains or loses
+individuals; recalculate it whenever Current Individuals changes.</p>
+<p>Current Unit Size never replaces Source Size. Rank Width and every other source-based calculation
+always use the recorded Source Size.</p>
+<aside class="box box-example"><p class="box-title">Example</p><p>A Unit of 30 Average Halberdiers is <strong>Large</strong>. If it is reinforced to 40 individuals, it becomes
+<strong>Enormous</strong>. Its Rank Width stays 5 throughout, because its Source Size is still Average.</p>
+</aside>
+</section>
+<section class="chapter">
+<h1 id="fighting-with-units">Fighting with Units</h1>
+<p>When a Unit attacks, every model that can reach the enemy strikes, and the rank behind pushes in to
+support them. Rolling dozens of separate attacks would bring the game to a halt, so a Unit&#39;s blows are
+rolled together as a single <strong>Unit Volley</strong>.</p>
+<h2 id="frontage">Frontage</h2>
+<p><strong>Frontage</strong> is how many of the Unit&#39;s models can fight one target. It is the most that <em>could</em> line
+up with the target, not a count of models touching it on the table. Nobody needs to know which model
+is lined up with which.</p>
+<aside class="box box-formula"><p><strong>Frontage = target&#39;s face in packed bases, rounded up, + 2</strong></p>
+<p>(never more than the models in the Unit&#39;s front rank)</p>
+</aside>
+<p>Measure the side of the target that the Unit is fighting, in the Unit&#39;s own packed bases (half the
+width of the source creature&#39;s normal space). Add one model at each corner. A lone creature counts
+as a single packed body, so its face is half the width of its normal space.</p>
+<ul>
+<li><strong>A lone Average creature</strong> facing a Unit of Average models has a face of 1 packed base, so 3
+models can fight it: one straight on and two at the corners.</li>
+<li><strong>A lone Large creature</strong> has a face of 2 Average packed bases, so 4 Average models can fight it.</li>
+<li><strong>An enemy Unit</strong> presents its rank width if fought from the front or rear, or its depth in files if
+fought from a flank.</li>
+</ul>
+<h2 id="attacks">Attacks</h2>
+<aside class="box box-formula"><p><strong>Attacks = (Frontage × Source Attacks) + Supporting Attacks</strong></p>
+<p><strong>Supporting Attacks = models in the second rank, up to the Frontage</strong></p>
+</aside>
+<p>Each model in contact makes the source creature&#39;s Attacks. Each model in the second rank, up to the
+Frontage, makes one supporting attack over their shoulders. Weapon traits may change this.</p>
+<p>A Unit that has been attacked in the flank or rear this round makes <strong>no supporting attacks</strong>: the
+second rank has turned to face the threat.</p>
+<p>Characters who have joined the Unit make their own attacks with their own profiles, and are not
+counted here.</p>
+<h2 id="the-unit-volley">The Unit Volley</h2>
+<p>Set up the attack exactly as a normal WFRP attack Test using the source creature&#39;s Skill, with every
+modifier that applies (difficulty, the rank bonus, flanking, Size, and so on). The result is the
+volley&#39;s <strong>target number</strong>. Then:</p>
+<ol>
+<li><strong>Roll one d10 per attack.</strong> Read each die as a d100 roll worth its face × 10: a 3 counts as 30. A
+10 counts as 100.</li>
+<li><strong>Find each die&#39;s SL</strong> as the tens digit of the target number minus the die&#39;s face. Against a
+target number of 45, a 2 has SL +2 and a 6 has SL −2.</li>
+<li><strong>The defender makes one Test</strong> for the whole volley, using whatever defence they would normally
+choose, such as Melee or Dodge.</li>
+<li><strong>Each die hits if its SL beats the defender&#39;s SL.</strong> On a tie, the side with the higher target
+number wins, as in any Opposed Test. If the attack is unopposed, as most shooting is, every die
+that succeeds hits.</li>
+<li><strong>Each 10 is a fumble</strong> and always misses.</li>
+</ol>
+<p><strong>Damage.</strong> Each hit deals the weapon&#39;s Damage plus that die&#39;s SL. In melee, subtract the defender&#39;s
+SL, exactly as in an Opposed Test. Apply each hit separately, so the target&#39;s Toughness Bonus and
+Armour reduce every hit.</p>
+<p><strong>Hit location.</strong> Roll hit location once for the whole volley, or ignore it.</p>
+<p><strong>Criticals.</strong> Each 1 that hits is a possible critical. Confirm it with a plain Test of the same
+Skill: on a success it is a critical hit; on a failure it is a normal hit. (A Unit struck by a
+critical loses an individual instead; see Wounds and Casualties.)</p>
+<aside class="box box-example"><p class="box-title">Example</p><p>Twenty Halberdiers (WS 35, Halberd Damage +7) fight a lone Average Orc, so their Frontage is 3. With
+3 extra ranks they add +30, for a target number of 65. They make 3 attacks from the models in contact
+and 3 supporting attacks, so they roll <strong>6d10</strong>: 1, 3, 6, 7, 9, 10.</p>
+<p>The Orc parries with a target number of 50 and scores <strong>+1 SL</strong>. The Halberdiers&#39; dice have SL +5,
++3, 0, −1, −3, and the 10 is a fumble. The 1 and the 3 beat the Orc&#39;s +1 SL and hit, for 7 + 5 − 1 =
+<strong>11</strong> and 7 + 3 − 1 = <strong>9</strong> Damage. The 1 is also a possible critical.</p>
+</aside>
+<h2 id="the-rank-bonus">The Rank Bonus</h2>
+<aside class="box box-formula"><p><strong>Rank Bonus = +10 per extra rank</strong></p>
+</aside>
+<p>A Unit&#39;s attacks gain +10 for each extra rank: each full rank behind the first. The rank bonus applies
+to both melee and ranged attacks, and only to the Unit&#39;s attacks.</p>
+<p>If the Unit is attacked in the flank or rear, it <strong>loses its rank bonus</strong> for the rest of the round.</p>
+<h2 id="drilled">Drilled</h2>
+<p>A Unit whose source creature has the Drilled Talent, and which has at least one full rank, counts as
+standing beside an ally with Drilled.</p>
+<h2 id="shooting">Shooting</h2>
+<p>A Unit with missile weapons shoots with a Unit Volley just as it fights. The GM decides how many
+models can see and shoot the target; the front two ranks, one shot per model, is a good default and
+is what Stand and Shoot uses (see The Battle Round). The rank bonus applies.</p>
+<p>Massed fire is good at hitting massed targets and poor at picking out individuals. A Unit shooting at
+any target that is <strong>not in a Unit</strong> takes <strong>−10</strong>, even against Large creatures. Enormous and
+Monstrous targets are big enough to be exempt.</p>
+</section>
+<section class="chapter">
+<h1 id="facing-and-movement">Facing and Movement</h1>
+<p>A Unit is a formation with a clear front. It is dangerous to face and vulnerable from behind, and
+wheeling a large body of troops takes time.</p>
+<h2 id="space-and-facing">Space and Facing</h2>
+<p>A Unit stands as a block of ranks and files with a marked facing. That facing defines the Unit&#39;s
+<strong>front</strong>, two <strong>flanks</strong>, and <strong>rear</strong>. Judge which side of a Unit an enemy is on by drawing lines
+corner to corner through the formation: the four triangles they make are its front, flanks, and rear.
+A wide, shallow formation therefore has a wide front and rear and narrow flanks.</p>
+<p>A Unit may share space with a smaller creature under the normal rules for larger creatures.</p>
+<h2 id="flank-and-rear-attacks">Flank and Rear Attacks</h2>
+<p>Determine the direction of an attack when it is made, from the side of the Unit the attacker stands
+on.</p>
+<table>
+<thead>
+<tr>
+<th>Attack From</th>
+<th>Bonus to the Attack Test</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Front</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Flank or Rear</td>
+<td>+10</td>
+</tr>
+</tbody></table>
+<p>For the rest of the round, a Unit attacked in the flank or rear by any attack, shooting included:</p>
+<ul>
+<li>loses its rank bonus;</li>
+<li>makes no supporting attacks;</li>
+<li>suffers −10 for a flank attack or −20 for a rear attack on any Break Test it takes at the end of
+the round, and cannot add its own ranks to it (see Break Tests).</li>
+</ul>
+<p>Outside of combat rounds, these effects last until the GM clears them.</p>
+<h2 id="turning">Turning</h2>
+<p>A Unit must spend Movement to change its facing. The cost of one turn depends on Current Unit Size.</p>
+<table>
+<thead>
+<tr>
+<th>Current Unit Size</th>
+<th>Turning Cost</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tiny, Little, Small, or Average</td>
+<td>1 Movement</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>2 Movement</td>
+</tr>
+<tr>
+<td>Enormous</td>
+<td>3 Movement</td>
+</tr>
+<tr>
+<td>Monstrous</td>
+<td>4 Movement</td>
+</tr>
+</tbody></table>
+<ul>
+<li>A normal <strong>90° turn</strong> costs one Turning Cost. A normal <strong>180° turn</strong> costs twice the Turning Cost.</li>
+<li>Turning Cost can never exceed Source Movement. If the table would exceed it, one turn costs all of
+the Unit&#39;s Movement instead.</li>
+<li>Every point of Movement spent turning removes <strong>2 yards</strong> from the Unit&#39;s remaining Walk distance,
+or <strong>4 yards</strong> from its remaining Run distance.</li>
+<li>A Unit may turn as many times as it can pay for.</li>
+</ul>
+<aside class="box box-example"><p class="box-title">Example</p><p>A Unit of 30 Average Halberdiers (Source Movement 4) is Large, so each 90° turn costs 2 Movement.
+If it wheels 90° and then walks, it loses 4 yards of its Walk distance. Reinforced to 40, it becomes
+Enormous, and the same wheel costs 3 Movement and 6 yards.</p>
+</aside>
+<h2 id="directed-manoeuvre">Directed Manoeuvre</h2>
+<p>Once per movement, the Unit may attempt a <strong>Directed Manoeuvre</strong>: a leader commanding the Unit makes
+a Leadership Test, a musician makes a Play Test, or the GM allows another suitable Test.</p>
+<ul>
+<li><strong>Success:</strong> the Unit may rotate up to 180° for a single Turning Cost.</li>
+<li><strong>Failure:</strong> the Unit may still make a normal 90° turn, with no further penalty.</li>
+</ul>
+<h2 id="tiny-formations">Tiny Formations</h2>
+<p>A Unit whose Source Size is <strong>Tiny</strong> may always rotate up to 180° for a single Turning Cost, without
+a Test. This does not stack with a Directed Manoeuvre: one turn never rotates a Unit more than 180°.
+Other Source Sizes below Average use the normal turning rules.</p>
+</section>
+<section class="chapter">
+<h1 id="the-battle-round">The Battle Round</h1>
+<p>A battle uses ordinary WFRP combat rounds. Characters still act on their own Initiative, and Units
+take their turns together as armies once the characters have acted.</p>
+<h2 id="armies">Armies</h2>
+<p>Every Unit belongs to an <strong>army</strong>: all the Units fighting on one side. The GM decides which Units
+form each army, and any number of armies can take part in a battle. Characters who have joined a Unit
+belong to that Unit&#39;s army.</p>
+<h2 id="initiative">Initiative</h2>
+<ol>
+<li><strong>Characters act first,</strong> using the normal WFRP Initiative rules.</li>
+<li><strong>Each army then rolls a d10,</strong> read as 0 to 9. All of its Units share one initiative slot after
+every character, at <strong>0.</strong><em>roll</em>. An army that rolls 7 acts at 0.7.</li>
+<li><strong>Higher slots act first,</strong> as with any Initiative. If two armies tie, both roll again and add the
+new roll as another digit: 0.7 and 0.7 might become 0.73 and 0.75.</li>
+<li><strong>The slots are fixed for the whole battle.</strong> Do not reroll them each round.</li>
+</ol>
+<p>When an army&#39;s slot comes up, its Units act in any order its side chooses. Characters who have joined
+a Unit <strong>hold their turn</strong> and act in their Unit&#39;s slot, alongside it.</p>
+<aside class="box box-example"><p class="box-title">Example</p><p>The Reiksguard and a band of player characters face a beastman herd. The characters act first, in
+their usual Initiative order. The Empire army rolls 4 and the beastmen roll 8, so every beastman Unit
+acts at 0.8, then every Empire Unit at 0.4. The Witch Hunter who has joined the Halberdiers as their
+Champion acts with them at 0.4, not in her own Initiative slot.</p>
+</aside>
+<h2 id="charges">Charges</h2>
+<p>A charge against a Unit <strong>must be declared</strong> before the charger moves. The charged Unit then
+chooses one reaction:</p>
+<ul>
+<li><strong>Hold</strong> (the default): the Unit stands its ground and meets the charge.</li>
+<li><strong>Stand and Shoot:</strong> only for a Unit with missile weapons. See below.</li>
+<li><strong>Flee:</strong> the Unit becomes <strong>Broken</strong> and moves away at once.</li>
+</ul>
+<p>A charger who catches a Unit that has already broken simply attacks it. A charge against a Broken
+Unit gets no reaction.</p>
+<h2 id="stand-and-shoot">Stand and Shoot</h2>
+<p>Stand and Shoot is a free reaction. The Unit fires a Unit Volley at the charger the moment it comes
+into range: the front two ranks shoot, one shot per model.</p>
+<table>
+<thead>
+<tr>
+<th>Where the Charge Starts</th>
+<th>Range Modifier</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Outside the weapon&#39;s range</td>
+<td>The long-range penalty</td>
+</tr>
+<tr>
+<td>At Long or Extreme range</td>
+<td>That range&#39;s penalty</td>
+</tr>
+<tr>
+<td>Any closer</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<p>Every other modifier applies as normal, including the rank bonus and the −10 for shooting at a target
+that is not in a Unit. The charger usually has no defence against the volley.</p>
+<p>There are no separate skirmisher rules: loose order is already how WFRP characters fight.</p>
+<h2 id="broken-units">Broken Units</h2>
+<p>A Unit becomes Broken when it flees from a charge or fails a Break Test. Give it WFRP&#39;s <strong>Broken</strong>
+Condition.</p>
+<aside class="box box-sidebar"><p class="box-title">Broken Units Are Always Helpless</p><p>A Broken Unit is <strong>always Helpless</strong>, as well as suffering the normal effects of the Broken
+Condition. This is not optional. A regiment that has turned and run cannot defend itself, and the
+enemy cut it down from behind. Broken Units do not scatter; pursuers simply attack them.</p>
+</aside>
+</section>
+<section class="chapter">
+<h1 id="break-tests">Break Tests</h1>
+<p>Battles are rarely decided by killing every last soldier. They are decided when a regiment&#39;s nerve
+gives out and it runs. A Unit that suffers heavy losses must test to see whether it holds.</p>
+<h2 id="when-to-test">When to Test</h2>
+<p>Count the Unit&#39;s models at the start of every round, including characters who have joined it. At the
+<strong>end of a round</strong>, a Unit that has lost <strong>25% or more</strong> of the models it had at the start of that
+round must take a <strong>Break Test</strong>.</p>
+<p>A character who has joined the Unit counts as a lost model if they were killed or removed during the
+round.</p>
+<h2 id="the-break-test">The Break Test</h2>
+<p>A Break Test is a <strong>Cool Test</strong> made with the source creature&#39;s Cool. Apply these modifiers, all flat
+changes to the target number:</p>
+<table>
+<thead>
+<tr>
+<th>Circumstance</th>
+<th>Modifier</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Each of the Unit&#39;s own extra ranks (maximum 3)</td>
+<td>+10 each</td>
+</tr>
+<tr>
+<td>Each of the enemy&#39;s extra ranks (maximum 3)</td>
+<td>−10 each</td>
+</tr>
+<tr>
+<td>Attacked in the flank this round</td>
+<td>−10, and lose own ranks</td>
+</tr>
+<tr>
+<td>Attacked in the rear this round</td>
+<td>−20, and lose own ranks</td>
+</tr>
+<tr>
+<td>A character championing the Unit is alive</td>
+<td>+10</td>
+</tr>
+</tbody></table>
+<p>A Unit attacked in the flank or rear cannot add its own extra ranks. Count ranks at the moment of the
+test. When it is unclear which enemy&#39;s ranks to count, the GM decides.</p>
+<p>Ranks are worth a flat 10 each, not SL, because a Break Test is simply passed or failed.</p>
+<h2 id="the-standard-bearer">The Standard Bearer</h2>
+<p>The standard bearer is the one exception to the flat modifiers, and the only character who lends
+their Leadership to a Break Test. If the Unit has a living standard bearer (see Characters and
+Command):</p>
+<ol>
+<li>The Unit makes its Cool Test, with the modifiers above.</li>
+<li>The standard bearer makes a separate <strong>Leadership Test</strong>.</li>
+<li><strong>Add the two Tests&#39; SL together.</strong> A positive total passes and a negative total fails. If the
+total is exactly 0, the Cool Test&#39;s own result stands.</li>
+</ol>
+<p>This lets a strong leader&#39;s SL matter: a steady standard bearer can hold a frightened Unit together.</p>
+<aside class="box box-example"><p class="box-title">Example</p><p>Thirty Halberdiers (Cool 30) lose 8 of their 30 models in one round, more than 25%, so they take a
+Break Test. The 22 survivors still have 3 extra ranks (+30), the enemy has 1 (−10), and their
+Champion is alive (+10), for a target number of 60. They roll 82: <strong>−2 SL</strong>, a failure.</p>
+<p>Their standard bearer makes a Leadership Test and scores <strong>+3 SL</strong>. The total is +1 SL, so the Unit
+holds.</p>
+</aside>
+<h2 id="failing-a-break-test">Failing a Break Test</h2>
+<p>A Unit that fails its Break Test becomes <strong>Broken</strong> (see The Battle Round). It gains the Broken
+Condition, and a Broken Unit is always Helpless.</p>
+</section>
+<section class="chapter">
+<h1 id="characters-and-command">Characters and Command</h1>
+<p>Heroes and villains rarely stand apart from the battle line. A Witch Hunter fights in the front rank
+of the militia, a Sergeant carries the regiment&#39;s colours, and a Goblin with a drum keeps the mob
+moving. Any character can <strong>join</strong> a Unit and fight from within its ranks.</p>
+<h2 id="joining-a-unit">Joining a Unit</h2>
+<p>A character who joins a Unit takes one place in its formation, chosen by the GM: a particular rank
+and file. While they are part of the Unit:</p>
+<ul>
+<li><strong>They stand packed.</strong> The character takes up a packed base like any other model: half the width of
+their normal space.</li>
+<li><strong>They move and turn with the Unit,</strong> keeping their place in the formation.</li>
+<li><strong>They count as one of the Unit&#39;s models</strong> for ranks, full ranks, Unit Size, and Break Tests. The
+model whose place they took steps back into the rear rank.</li>
+<li><strong>They add no Wounds.</strong> The character keeps their own Wounds. Damage to the Unit never kills them,
+and they are a casualty only when they themselves are killed or removed.</li>
+<li><strong>They keep their own profile.</strong> They make their own attacks and can be attacked on their own.
+Their attacks are not part of the Unit Volley.</li>
+<li><strong>They hold their turn</strong> and act in their Unit&#39;s initiative slot (see The Battle Round).</li>
+</ul>
+<p>A character can leave the Unit at any time. If the Unit is destroyed, every character in it is left
+standing where they were.</p>
+<h2 id="the-command-group">The Command Group</h2>
+<p>A Unit may have a command group of up to three characters, each holding one <strong>role</strong>: a
+<strong>Champion</strong>, a <strong>Standard Bearer</strong>, and a <strong>Musician</strong>. Only one character can hold each role, and
+there are no separate command models: every member of a command group is a character who has joined
+the Unit.</p>
+<aside class="box box-sidebar"><p class="box-title">Language (Battle)</p><p>To take a command role, a character needs at least one advance in <strong>Language (Battle)</strong>, also printed
+as Language (Battle Tongue). The skill is never tested. It stands for the basic competence needed to
+direct soldiers on a battlefield, even through music. Characters without it may still join a Unit,
+but without a role.</p>
+</aside>
+<h3 id="champion">Champion</h3>
+<p>The Champion is usually a melee fighter in the front rank. While a character championing the Unit is
+alive, the Unit gains <strong>+10 on Break Tests</strong>.</p>
+<p>There is no challenge mechanic. A callout is roleplay, resolved with whatever ordinary WFRP Test fits
+the moment.</p>
+<h3 id="standard-bearer">Standard Bearer</h3>
+<p>The Standard Bearer adds their Leadership to the Unit&#39;s Break Tests: they make a separate Leadership
+Test, and its SL is added to the Unit&#39;s Cool Test (see Break Tests). That is all a Standard Bearer
+does, and they are the only character who lends Leadership to a Break Test.</p>
+<h3 id="musician">Musician</h3>
+<p>A musician gathers a Unit&#39;s spirit while it is out of combat and releases it when it counts.</p>
+<ol>
+<li><strong>Play.</strong> Playing is an <strong>Assess</strong> action: a Play Test that, on a success, gains the musician 1
+Advantage in their own pool.</li>
+<li><strong>Pass.</strong> On a different turn, the musician makes a separate <strong>Leadership Test</strong>. On a success,
+the Unit gains all the Advantage in the musician&#39;s pool. On a failure, the pool loses 1 Advantage,
+not all of it.</li>
+</ol>
+<p>The musician must make both Tests, and chooses the pace: passing Advantage every other turn, or
+banking it over several turns and passing it all at once.</p>
+<p><strong>Concentration.</strong> If the musician is hit while banking Advantage, they make a Cool Test or lose the
+whole pool.</p>
+<p><strong>Out of combat only.</strong> Playing and passing work only while the Unit is not Engaged. In combat, the
+musician fights like everyone else.</p>
+<p>A musician can also guide the Unit&#39;s turns with a Play Test (see Directed Manoeuvre).</p>
+</section>
+<section class="chapter">
+<h1 id="war-machines">War Machines</h1>
+<p>Cannons, catapults, and rocket batteries are built to tear holes in formed bodies of troops. In the
+style of the old Warhammer battle game, a shot lands somewhere on the battlefield, and every model
+under it takes a hit.</p>
+<p>Each war machine is the machine and its crew together: one profile with the crew&#39;s
+Characteristics, all of the crew&#39;s Wounds pooled, and the machine as a weapon.</p>
+<h2 id="templates">Templates</h2>
+<table>
+<thead>
+<tr>
+<th>Template</th>
+<th>Size</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Small</td>
+<td>Circle 4 yards across (Blast 2)</td>
+<td>Stone Thrower, Helstorm Rocket Battery (×3)</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>Circle 6 yards across (Blast 3)</td>
+<td>Mortar</td>
+</tr>
+<tr>
+<td>Flame</td>
+<td>Cone 10 yards long and 30° wide</td>
+<td>Flame Cannon</td>
+</tr>
+<tr>
+<td>Line</td>
+<td>1 yard wide</td>
+<td>Great Cannon (bounce), Bolt Thrower (skewer)</td>
+</tr>
+</tbody></table>
+<p>An Average model in a Unit stands on a base about 1 yard across, so a Small template covers roughly a
+dozen models in a packed block and a Large one roughly two dozen.</p>
+<h2 id="firing">Firing</h2>
+<ol>
+<li><strong>Aim.</strong> Pick a target point in range and make the weapon&#39;s Ranged Test with the crew.</li>
+<li><strong>Land or scatter.</strong> On a success, the shot lands on the point. On a failure, it scatters: roll
+1d10 for direction (1 is straight ahead, then clockwise in steps of 36°) and 1d10 for distance in
+yards. <strong>Imprecise</strong> machines scatter 2d10 yards.</li>
+<li><strong>Hit.</strong> Every model under the template takes <strong>one hit</strong> at the weapon&#39;s Damage + the Test&#39;s SL.
+Toughness Bonus and Armour reduce each hit as normal. War machine hits cannot be Dodged or
+Parried.</li>
+</ol>
+<p><strong>Hits on a Unit.</strong> Count the models under the template. Apply each hit to the Unit&#39;s Wounds
+separately, or total them: hits × (Damage − TB − AP). The Unit loses models as its Wounds fall.
+Characters who have joined the Unit take their own hits if they are under the template. A heavy salvo
+can force a Break Test at the end of the round, as usual.</p>
+<p><strong>Hits on characters.</strong> A character under the template takes one hit, rolled for location as normal.</p>
+<h2 id="misfires">Misfires</h2>
+<p>When a Dangerous machine&#39;s Test fails and either die shows a 9, or when a machine&#39;s own rules call
+for it, roll 1d10:</p>
+<table>
+<thead>
+<tr>
+<th>d10</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1–2</td>
+<td><strong>Destroyed.</strong> The machine blows apart. Every crewman takes a hit at Damage +10, and anything within 2 yards takes a hit at Damage +6.</td>
+</tr>
+<tr>
+<td>3–5</td>
+<td><strong>Malfunction.</strong> The shot does not go off and one crewman is hurt: the crew lose one crewman&#39;s Wounds. The machine cannot fire next turn.</td>
+</tr>
+<tr>
+<td>6–8</td>
+<td><strong>Jammed.</strong> The shot does not go off. Double the next Reload.</td>
+</tr>
+<tr>
+<td>9–10</td>
+<td><strong>Close call.</strong> The shot fires as normal, but the crew lose 1 Advantage.</td>
+</tr>
+</tbody></table>
+<h2 id="crews">Crews</h2>
+<p>The crew share one Wounds pool: every crewman&#39;s worth of Wounds lost is one crewman dead. Each missing
+crewman adds +1 to Reload, and with no crew left the machine falls silent until someone takes it
+over.</p>
+<p>Crews drag their machine at half Movement and cannot fire in a turn they move it. A machine fires
+into its front 90°.</p>
+<p>The machine itself has <strong>T 60, 30 Wounds, and 3 AP</strong> on every location. Shots aimed at a crewed
+machine hit the crew unless the attacker deliberately aims for the machine.</p>
+<p><strong>Reloading</strong> works as in the core rules: an Extended Test of the weapon&#39;s Ranged Skill, reaching SL
+equal to the Reload rating. The crew can share it, with each crewman not doing something else adding
+their SL.</p>
+<h2 id="the-machines">The Machines</h2>
+<table>
+<thead>
+<tr>
+<th>Machine</th>
+<th>Crew</th>
+<th>Skill</th>
+<th>Damage</th>
+<th>Range</th>
+<th>Qualities and Flaws</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bolt Thrower</td>
+<td>2 × 12 Wounds</td>
+<td>Ranged (Crossbow)</td>
+<td>+14</td>
+<td>150</td>
+<td>Accurate, Impale, Penetrating; Reload 2</td>
+</tr>
+<tr>
+<td>Dwarf Flame Cannon</td>
+<td>3 × 16 Wounds</td>
+<td>Ranged (Engineering)</td>
+<td>+8</td>
+<td>10</td>
+<td>Impact; Dangerous, Reload 3</td>
+</tr>
+<tr>
+<td>Dwarf Organ Gun</td>
+<td>3 × 16 Wounds</td>
+<td>Ranged (Engineering)</td>
+<td>+12</td>
+<td>80</td>
+<td>Blackpowder, Penetrating; Dangerous, Reload 5</td>
+</tr>
+<tr>
+<td>Great Cannon</td>
+<td>3 × 12 Wounds</td>
+<td>Ranged (Blackpowder)</td>
+<td>+16</td>
+<td>150</td>
+<td>Blackpowder, Damaging, Impact, Penetrating; Dangerous, Reload 4</td>
+</tr>
+<tr>
+<td>Great Cannon (Grapeshot)</td>
+<td>as above</td>
+<td>Ranged (Blackpowder)</td>
+<td>+8</td>
+<td>24</td>
+<td>Blackpowder; Dangerous, Reload 4</td>
+</tr>
+<tr>
+<td>Helblaster Volley Gun</td>
+<td>3 × 12 Wounds</td>
+<td>Ranged (Engineering)</td>
+<td>+10</td>
+<td>60</td>
+<td>Blackpowder, Penetrating; Dangerous, Reload 5</td>
+</tr>
+<tr>
+<td>Helstorm Rocket Battery</td>
+<td>3 × 12 Wounds</td>
+<td>Ranged (Engineering)</td>
+<td>+8</td>
+<td>200</td>
+<td>Blackpowder, Blast 2, Impact; Dangerous, Imprecise, Reload 6</td>
+</tr>
+<tr>
+<td>Mortar</td>
+<td>3 × 12 Wounds</td>
+<td>Ranged (Blackpowder)</td>
+<td>+8</td>
+<td>200</td>
+<td>Blackpowder, Blast 3, Impact; Dangerous, Imprecise, Reload 4</td>
+</tr>
+<tr>
+<td>Stone Thrower</td>
+<td>3 × 12 Wounds</td>
+<td>Ranged (Engineering)</td>
+<td>+10</td>
+<td>180</td>
+<td>Blast 2, Damaging, Impact; Imprecise, Reload 4</td>
+</tr>
+</tbody></table>
+<p>Human crews have WS 30, BS 40, T 35, and Ag 35. Dwarf crews have WS 40, BS 40, T 45, and Ag 25. All
+crews have Movement 4 (Dwarfs 3), Cool, Perception, Melee (Basic), and a hand weapon.</p>
+<h3 id="bolt-thrower">Bolt Thrower</h3>
+<p>A giant crossbow whose bolts punch through rank after rank. <strong>Template:</strong> Line, through the target.
+On a hit, the bolt strikes the first model and carries on through the formation, hitting one model in
+each rank behind it along the line of fire. Each rank after the first takes 3 less Damage than the
+one before. The bolt stops after 5 ranks, or when its Damage drops to 0 before TB and AP.</p>
+<h3 id="dwarf-flame-cannon">Dwarf Flame Cannon</h3>
+<p>An alchemical fire-hose of a cannon. <strong>Template:</strong> Flame, from the muzzle. On a success, the cone goes
+where aimed. On a failure, the narrow end stays at the muzzle and the far end swings 1d10 yards to a
+random side. Every model under the cone takes one hit, and each Unit or character touched gains
+1 <strong>Ablaze</strong> Condition.</p>
+<h3 id="dwarf-organ-gun">Dwarf Organ Gun</h3>
+<p>A bank of gun barrels fired together in one rolling roar. <strong>No template.</strong> On a success, roll 2d10:
+the target Unit takes that many hits, plus SL. A single character takes two hits. If the two d10s show
+the same number, the barrels foul after firing: roll on the Misfire table.</p>
+<h3 id="great-cannon">Great Cannon</h3>
+<p>A bronze-barrelled Imperial great cannon. <strong>Template:</strong> Line. The ball lands on the target point, or
+scatters on a failure, then bounces on in the direction it was travelling for 2d10 yards. Every model
+under the line takes one hit. Shot into a Unit&#39;s front, the line runs down a file and kills roughly
+one model per rank; shot into a flank, it sweeps along a rank. It cannot fire at targets within 10
+yards.</p>
+<p><strong>Grapeshot.</strong> Instead of a ball, the crew can load a bag of shot. <strong>No template:</strong> on a success, the
+target Unit takes 1d10 + SL hits; a single character takes one hit. Grapeshot uses the same Reload as
+a ball, so the cannon fires one or the other.</p>
+<h3 id="helblaster-volley-gun">Helblaster Volley Gun</h3>
+<p>Nine barrels in three rotating decks: brilliant when it works. <strong>No template.</strong> Declare how many
+decks fire, 1 to 3, then make the Test. On a success, roll 1d10 per deck: the target Unit takes that
+many hits, plus SL. A single character takes one hit per deck. If any of those d10s shows a 10, the gun
+misfires after firing. Reload covers all nine barrels; if only some decks fired, halve the Reload,
+rounding up.</p>
+<h3 id="helstorm-rocket-battery">Helstorm Rocket Battery</h3>
+<p>A rack of screaming rockets, wildly inaccurate and devastating where they land. <strong>Template:</strong> three
+Small templates, fired with one Test. On a success, the first lands on the chosen point and the other
+two each scatter 1d10 yards from it. On a failure, all three scatter from the chosen point, twice as
+far because the battery is Imprecise. A model under two templates takes two hits. It cannot fire at
+targets within 24 yards.</p>
+<h3 id="mortar">Mortar</h3>
+<p>A squat siege mortar that lobs exploding shells over walls and front ranks. <strong>Template:</strong> Large. The
+shot arcs, so the crew need no line of sight if a spotter can see the target. The model directly under
+the centre takes Damage +16 + SL instead. It cannot fire at targets within 24 yards.</p>
+<h3 id="stone-thrower">Stone Thrower</h3>
+<p>A catapult or trebuchet; rename it for grudge throwers, rock lobbers, and the like. <strong>Template:</strong>
+Small. The shot arcs, so the crew need no line of sight if a spotter can see the target. The model
+directly under the centre is crushed, taking Damage +20 + SL instead. It cannot fire at targets within
+24 yards.</p>
+</section>
+<section class="chapter">
+<h1 id="quick-reference">Quick Reference</h1>
+<h2 id="formulas">Formulas</h2>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Formula</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Maximum Wounds</td>
+<td>Source Wounds × Starting Individuals</td>
+</tr>
+<tr>
+<td>Current Individuals</td>
+<td>Current Wounds ÷ Source Wounds, rounded up</td>
+</tr>
+<tr>
+<td>Ranks</td>
+<td>Models ÷ Rank Width, rounded up</td>
+</tr>
+<tr>
+<td>Full Ranks</td>
+<td>Models ÷ Rank Width, rounded down</td>
+</tr>
+<tr>
+<td>Extra Ranks</td>
+<td>Full Ranks − 1 (minimum 0)</td>
+</tr>
+<tr>
+<td>Rank Bonus</td>
+<td>+10 per Extra Rank to the Unit&#39;s attacks</td>
+</tr>
+<tr>
+<td>Frontage</td>
+<td>Target&#39;s face in packed bases, rounded up, + 2 (max front rank)</td>
+</tr>
+<tr>
+<td>Attacks</td>
+<td>Frontage × Source Attacks, + second-rank models up to Frontage</td>
+</tr>
+<tr>
+<td>Volley die SL</td>
+<td>Tens digit of the target number − the die&#39;s face</td>
+</tr>
+<tr>
+<td>Volley hit Damage</td>
+<td>Weapon Damage + die SL (− defender&#39;s SL in melee)</td>
+</tr>
+</tbody></table>
+<h2 id="rank-width-and-turning-cost">Rank Width and Turning Cost</h2>
+<table>
+<thead>
+<tr>
+<th>Size</th>
+<th>Rank Width (by Source Size)</th>
+<th>Turning Cost (by Current Unit Size)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tiny</td>
+<td>5</td>
+<td>1 Movement</td>
+</tr>
+<tr>
+<td>Little, Small, or Average</td>
+<td>5</td>
+<td>1 Movement</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>3</td>
+<td>2 Movement</td>
+</tr>
+<tr>
+<td>Enormous</td>
+<td>2</td>
+<td>3 Movement</td>
+</tr>
+<tr>
+<td>Monstrous</td>
+<td>1</td>
+<td>4 Movement</td>
+</tr>
+</tbody></table>
+<h2 id="current-unit-size">Current Unit Size</h2>
+<table>
+<thead>
+<tr>
+<th>Source Size</th>
+<th>Tiny</th>
+<th>Little</th>
+<th>Small</th>
+<th>Average</th>
+<th>Large</th>
+<th>Enormous</th>
+<th>Monstrous</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tiny</td>
+<td>1–11</td>
+<td>12–28</td>
+<td>29–44</td>
+<td>45–177</td>
+<td>178–399</td>
+<td>400–711</td>
+<td>712+</td>
+</tr>
+<tr>
+<td>Little</td>
+<td>—</td>
+<td>1–10</td>
+<td>11–15</td>
+<td>16–63</td>
+<td>64–143</td>
+<td>144–255</td>
+<td>256+</td>
+</tr>
+<tr>
+<td>Small</td>
+<td>—</td>
+<td>—</td>
+<td>1–6</td>
+<td>7–24</td>
+<td>25–56</td>
+<td>57–99</td>
+<td>100+</td>
+</tr>
+<tr>
+<td>Average</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1–15</td>
+<td>16–35</td>
+<td>36–63</td>
+<td>64+</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1–8</td>
+<td>9–15</td>
+<td>16+</td>
+</tr>
+<tr>
+<td>Enormous</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1–7</td>
+<td>8+</td>
+</tr>
+<tr>
+<td>Monstrous</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>1+</td>
+</tr>
+</tbody></table>
+<h2 id="modifiers">Modifiers</h2>
+<table>
+<thead>
+<tr>
+<th>Circumstance</th>
+<th>Modifier</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unit&#39;s attacks, per Extra Rank</td>
+<td>+10</td>
+</tr>
+<tr>
+<td>Attacking a Unit in the flank or rear</td>
+<td>+10</td>
+</tr>
+<tr>
+<td>Unit shooting at a target not in a Unit</td>
+<td>−10 (not against Enormous or Monstrous)</td>
+</tr>
+<tr>
+<td>Break Test, per own Extra Rank (max 3)</td>
+<td>+10 (not if flanked or rear-attacked)</td>
+</tr>
+<tr>
+<td>Break Test, per enemy Extra Rank (max 3)</td>
+<td>−10</td>
+</tr>
+<tr>
+<td>Break Test, attacked in the flank</td>
+<td>−10</td>
+</tr>
+<tr>
+<td>Break Test, attacked in the rear</td>
+<td>−20</td>
+</tr>
+<tr>
+<td>Break Test, Champion alive</td>
+<td>+10</td>
+</tr>
+</tbody></table>
+<h2 id="reminders">Reminders</h2>
+<ul>
+<li><strong>Champion trait:</strong> a Unit that wins an Opposed Test while defending in melee causes Damage as if
+it were the attacker.</li>
+<li><strong>Critical Wounds:</strong> a Unit loses one individual instead.</li>
+<li><strong>Volleys:</strong> each 1 that hits may be a critical; confirm with a plain Test. Each 10 is a fumble.
+Roll hit location once per volley.</li>
+<li><strong>Attacked in the flank or rear:</strong> for the rest of the round, no rank bonus and no supporting
+attacks.</li>
+<li><strong>Initiative:</strong> characters first; then each army at 0.<em>d10</em>, fixed for the battle.</li>
+<li><strong>Charges:</strong> declared; the Unit Holds, Stands and Shoots, or Flees.</li>
+<li><strong>Break Test:</strong> a Cool Test at the end of a round in which the Unit lost 25% or more of its models.
+A Standard Bearer adds their Leadership SL. Failure means Broken.</li>
+<li><strong>Broken Units are always Helpless.</strong></li>
+<li><strong>Musician:</strong> Play (Assess, +1 banked Advantage), then on a later turn Leadership to pass it all.
+Out of combat only.</li>
+<li><strong>Turning:</strong> 90° costs one Turning Cost, 180° costs two; each Movement spent costs 2 yards of Walk
+or 4 yards of Run.</li>
+<li><strong>Directed Manoeuvre:</strong> once per movement, a successful Leadership or Play Test lets the Unit turn
+up to 180° for one Turning Cost.</li>
+</ul>
+</section>
+<section class="appendix">
+<h1 id="appendix-foundry-vtt">Appendix: Foundry VTT</h1>
+<p>Drowsy&#39;s WFRP4e Custom Content is a Foundry VTT module that automates much of this book. Nothing in
+this appendix changes the rules; it only describes what the module does for you and what remains at
+the table.</p>
+<h2 id="creating-a-unit">Creating a Unit</h2>
+<ol>
+<li>Prepare the source Creature or NPC first. Its current unmodified Size, maximum Wounds, Movement,
+and prototype token are recorded when the trait is added.</li>
+<li>Drag <strong>Unit (unspecified)</strong> from the module&#39;s Items compendium onto the actor and enter a
+positive whole number of starting individuals. A pre-specified copy such as <strong>Unit (30)</strong> uses
+that number directly.</li>
+<li>Open <strong>Sheet Configuration</strong> and select <strong>Unit Creature Sheet</strong> or <strong>Unit NPC Sheet</strong>. The normal
+actor tabs remain; the <strong>Unit</strong> tab shows survivors, ranks, attacks, Current Unit Size, Turning
+Cost, the recorded source values, and the Unit&#39;s battle controls.</li>
+<li>Choose <strong>Manage Unit</strong>. Confirm Source Size, Source Wounds, Source Movement, and Starting
+Individuals, set <strong>Source Attacks</strong> (WFRP has no native Attacks characteristic), and set the
+Unit&#39;s <strong>Army</strong>.</li>
+<li>Apply casualties by changing the actor&#39;s current Wounds normally, or with the <strong>−</strong> and <strong>+</strong>
+controls beside Current Individuals.</li>
+</ol>
+<p>Forming a Unit turns off WFRP&#39;s automatic token size for the actor. Deleting the Unit trait restores
+it and reduces maximum Wounds back to Source Wounds. Disabling the trait is blocked, because a
+half-disabled Unit would leave the actor in an ambiguous state. Unlinked tokens are separate Units
+with their own Wounds.</p>
+<h2 id="the-unit-token">The Unit Token</h2>
+<p>The token is a square the size of Current Unit Size, centred on the formation. The formation is drawn
+around it rank by rank, with the front at the top marked by a gold line and arrow, and turns with
+the token. Each individual stands on a filled, outlined packed base with the source token image drawn
+over it. Full casualties disappear from the rear.</p>
+<p>Art may overhang the token square, but only the square counts for movement, selection, and
+targeting, so judge contact and charges by the drawn formation. In Manage Unit you can set each
+image&#39;s scale (25% to 250%; 50% matches one packed base), rotation, and offset, and the base fill and
+outline colours.</p>
+<h2 id="what-is-automated">What Is Automated</h2>
+<table>
+<thead>
+<tr>
+<th>Automated by the Module</th>
+<th>Handled by Players and GM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Source snapshot, maximum Wounds, Current Individuals</td>
+<td>Shared space and contact, judged by eye</td>
+</tr>
+<tr>
+<td>Champion response to a defended melee victory</td>
+<td>Spending Movement to turn; Directed Manoeuvres</td>
+</tr>
+<tr>
+<td>Ranks, full ranks, rank bonus, and Drilled</td>
+<td>Choosing how many models shoot</td>
+</tr>
+<tr>
+<td>Current Unit Size and WFRP&#39;s Size automation</td>
+<td>Rolling critical tables; resolving fumbles</td>
+</tr>
+<tr>
+<td>Formation drawing, facing, and casualties</td>
+<td>Converting Critical Wounds on a Unit to casualties</td>
+</tr>
+<tr>
+<td>Flank and rear detection and the +10</td>
+<td>Entering the enemy&#39;s ranks on a Break Test</td>
+</tr>
+<tr>
+<td>Unit Volley: frontage, dice, hits, and damage</td>
+<td>Applying the Helpless rules to Broken Units</td>
+</tr>
+<tr>
+<td>−10 for shooting at a target outside a Unit</td>
+<td>Moving a Unit that flees</td>
+</tr>
+<tr>
+<td>Army initiative slots</td>
+<td>War machine scatter and counting models hit</td>
+</tr>
+<tr>
+<td>Charge declarations and reactions, Stand and Shoot</td>
+<td></td>
+</tr>
+<tr>
+<td>Break Test prompts, modifiers, and standard bearer SL</td>
+<td></td>
+</tr>
+<tr>
+<td>Attaching characters, command roles, and the musician</td>
+<td></td>
+</tr>
+<tr>
+<td>War machine template placement</td>
+<td></td>
+</tr>
+</tbody></table>
+<h2 id="known-issue-champion-and-ranged-attacks">Known Issue: Champion and Ranged Attacks</h2>
+<p>The Champion trait is meant for melee only. In Foundry it currently also triggers when a Unit wins an
+Opposed Test against a ranged attack, dealing Damage back to the shooter; against a Dodge it can fail
+with an error. Ranged attacks are rarely opposed, so this seldom comes up. When it does, ignore the
+Champion Damage.</p>
+<h2 id="module-api">Module API</h2>
+<p>Macros and other modules can drive these features through
+<code>game.modules.get(&quot;fvtt-wfrp-drowsy-content&quot;).api</code>, including <code>unit.attachCharacter</code>,
+<code>unit.detachCharacter</code>, <code>unit.declareCharge</code>, <code>unit.openVolley</code>, <code>unit.playMusic</code>,
+<code>unit.passMusicAdvantage</code>, and <code>warMachines.placeTemplate</code>.</p>
+</section>
+</body>
+</html>
