@@ -1,5 +1,5 @@
-2026/12/10-18:27:50.210 47c8 Delete type=3 #1
-2026/12/10-18:27:50.241 38c4 Level-0 table #5: started
-2026/12/10-18:27:50.271 38c4 Level-0 table #5: 60396 bytes OK
-2026/12/10-18:27:50.285 38c4 Delete type=0 #3
-2026/12/10-18:27:50.285 38c4 Manual compaction at level-0 from '!actors!DrowsySNetActor1' @ 72057594037927935 : 1 .. '!folders!DrowsyWarMachAFd' @ 0 : 0; will stop at (end)
+2026/12/11-20:37:30.882 d254 Delete type=3 #1
+2026/12/11-20:37:30.917 db30 Level-0 table #5: started
+2026/12/11-20:37:30.941 db30 Level-0 table #5: 43439 bytes OK
+2026/12/11-20:37:30.957 db30 Delete type=0 #3
+2026/12/11-20:37:30.957 db30 Manual compaction at level-0 from '!actors!DrowsySNetActor1' @ 72057594037927935 : 1 .. '!folders!DrowsyWarMachAFd' @ 0 : 0; will stop at (end)
